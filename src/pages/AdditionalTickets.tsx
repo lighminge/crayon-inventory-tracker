@@ -6,6 +6,7 @@ import { getTickets, addTicket, deleteTicket, updateTicket, getPersonnel } from 
 import type { InventoryTicket, Personnel } from '../types';
 import CrayonDatePicker from '../components/CrayonDatePicker';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, ComposedChart, LabelList } from 'recharts';
+import { sanitizeSpreadsheetRow } from '../utils/security';
 
 export default function AdditionalTickets() {
   const { hasPermission } = useAuth();
@@ -30,6 +31,10 @@ export default function AdditionalTickets() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortBy, setSortBy] = useState<'id_asc' | 'id_desc' | 'person' | 'date_desc' | 'date_asc'>('id_asc');
+
+  // Dispatch Personnel Sort State (預設：依完成單數 由大到小)
+  const [personnelSortBy, setPersonnelSortBy] = useState<'completedTickets' | 'completedItems' | 'employeeId' | 'name'>('completedTickets');
+  const [personnelSortOrder, setPersonnelSortOrder] = useState<'asc' | 'desc'>('desc');
 
   // Dispatch Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -213,6 +218,49 @@ export default function AdditionalTickets() {
   });
 
   // Chart Data
+  const sortedAssigneeOptions = assigneeOptions
+    .map(p => {
+      const personTickets = filteredTickets.filter(t => t.assigneeId === p.id);
+      const personItems = personTickets.reduce((sum, t) => sum + (t.itemCount || 0), 0);
+      return {
+        ...p,
+        completedTickets: personTickets.length,
+        completedItems: personItems
+      };
+    })
+    .sort((a, b) => {
+      const dir = personnelSortOrder === 'asc' ? 1 : -1;
+      if (personnelSortBy === 'completedTickets') {
+        if (a.completedTickets !== b.completedTickets) {
+          return (a.completedTickets - b.completedTickets) * dir;
+        }
+        if (a.completedItems !== b.completedItems) {
+          return (a.completedItems - b.completedItems) * dir;
+        }
+        return (a.name || '').localeCompare(b.name || '', 'zh-TW');
+      }
+      if (personnelSortBy === 'completedItems') {
+        if (a.completedItems !== b.completedItems) {
+          return (a.completedItems - b.completedItems) * dir;
+        }
+        if (a.completedTickets !== b.completedTickets) {
+          return (a.completedTickets - b.completedTickets) * dir;
+        }
+        return (a.name || '').localeCompare(b.name || '', 'zh-TW');
+      }
+      if (personnelSortBy === 'employeeId') {
+        const empA = (a.employeeId || '').trim();
+        const empB = (b.employeeId || '').trim();
+        if (empA && !empB) return -1;
+        if (!empA && empB) return 1;
+        if (empA !== empB) {
+          return empA.localeCompare(empB, 'zh-TW', { numeric: true }) * dir;
+        }
+        return (a.name || '').localeCompare(b.name || '', 'zh-TW') * dir;
+      }
+      return (a.name || '').localeCompare(b.name || '', 'zh-TW') * dir;
+    });
+
   const chartData = assigneeOptions.map(p => {
     const personTickets = filteredTickets.filter(t => t.assigneeId === p.id);
     const personItems = personTickets.reduce((sum, t) => sum + (t.itemCount || 0), 0);
@@ -281,7 +329,7 @@ export default function AdditionalTickets() {
     const ws = wb.addWorksheet('追加盤點清單');
     if (exportData.length > 0) {
       ws.columns = Object.keys(exportData[0]).map(k => ({ header: k, key: k }));
-      exportData.forEach(d => ws.addRow(d));
+      exportData.forEach(d => ws.addRow(sanitizeSpreadsheetRow(d)));
     }
     
     const buffer = await wb.xlsx.writeBuffer();
@@ -436,12 +484,38 @@ export default function AdditionalTickets() {
       {/* Personnel Cards for Dispatch */}
       {canEdit && (
         <div className="doodle-border" style={{ padding: '20px', marginBottom: '20px', backgroundColor: '#f3e5f5' }}>
-          <h3 style={{ margin: '0 0 15px 0', color: 'var(--crayon-dark)' }}>👥 點選人員派送追加單</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '15px' }}>
+            <h3 style={{ margin: 0, color: 'var(--crayon-dark)' }}>👥 點選人員派送追加單</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <label style={{ fontWeight: 'bold', fontSize: '1rem', color: 'var(--crayon-dark)' }}>排序：</label>
+              <select
+                className="doodle-input"
+                style={{ width: 'auto', backgroundColor: 'white', padding: '5px 10px', fontSize: '0.95rem' }}
+                value={personnelSortBy}
+                onChange={e =>
+                  setPersonnelSortBy(
+                    e.target.value as 'completedTickets' | 'completedItems' | 'employeeId' | 'name'
+                  )
+                }
+              >
+                <option value="completedTickets">依完成單數</option>
+                <option value="completedItems">依完成項目數</option>
+                <option value="employeeId">依工號</option>
+                <option value="name">依姓名</option>
+              </select>
+              <select
+                className="doodle-input"
+                style={{ width: 'auto', backgroundColor: 'white', padding: '5px 10px', fontSize: '0.95rem' }}
+                value={personnelSortOrder}
+                onChange={e => setPersonnelSortOrder(e.target.value as 'asc' | 'desc')}
+              >
+                <option value="desc">由大到小</option>
+                <option value="asc">由小到大</option>
+              </select>
+            </div>
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '15px' }}>
-            {assigneeOptions.map(p => {
-              // Now computed based on filteredTickets so it respects search conditions
-              const personTickets = filteredTickets.filter(t => t.assigneeId === p.id);
-              const personItems = personTickets.reduce((sum, t) => sum + (t.itemCount || 0), 0);
+            {sortedAssigneeOptions.map(p => {
               return (
                 <div key={p.id} className="doodle-border" style={{ padding: '15px', backgroundColor: 'white', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--crayon-purple)' }}>
@@ -449,10 +523,10 @@ export default function AdditionalTickets() {
                   </div>
                   <div style={{ display: 'flex', gap: '10px', fontSize: '1.2rem', flexWrap: 'wrap' }}>
                     <span style={{ border: '3px solid #1565c0', padding: '4px 10px', borderRadius: '8px', fontWeight: '900', color: '#1565c0', backgroundColor: '#bbdefb' }}>
-                      {personTickets.length} 單
+                      {p.completedTickets} 單
                     </span>
                     <span style={{ border: '3px solid #e65100', padding: '4px 10px', borderRadius: '8px', fontWeight: '900', color: '#e65100', backgroundColor: '#ffe0b2' }}>
-                      {personItems} 項
+                      {p.completedItems} 項
                     </span>
                   </div>
                   <button 
