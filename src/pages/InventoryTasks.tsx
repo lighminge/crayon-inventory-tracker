@@ -348,7 +348,7 @@ export default function InventoryTasks() {
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '32px 24px', marginTop: '12px' }}>
         {paginatedTasks.map((task, index) => {
           const currentTab = activeTab[task.id] || 'info';
           const currentPage = statusPage[task.id] || 1;
@@ -360,66 +360,71 @@ export default function InventoryTasks() {
               backgroundColor: task.isExpired ? '#f5f5f5' : 'white',
               position: 'relative'
             }}>
-              {/* 頂部序號與狀態標籤列（不覆蓋標題） */}
+              {/* 右上方狀態印章（回復原樣） */}
               <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '8px',
-                marginBottom: '12px'
+                position: 'absolute', top: '-20px', right: '-15px',
+                display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '5px', zIndex: 2,
+                pointerEvents: 'none'
               }}>
-                <span style={{
-                  backgroundColor: 'var(--crayon-dark)',
-                  color: 'white',
-                  padding: '3px 12px',
-                  borderRadius: '15px',
-                  fontSize: '0.95rem',
-                  fontWeight: 'bold',
-                  whiteSpace: 'nowrap'
+                <div style={{ 
+                  backgroundColor: task.completionRate === 100 ? 'var(--crayon-green)' : (task.isExpired ? 'var(--crayon-red)' : (Date.now() < task.startDate ? '#9e9e9e' : 'var(--crayon-orange)')), 
+                  color: 'white', padding: '10px 20px',
+                  borderRadius: '10px', transform: 'rotate(3deg)', fontSize: '1.4rem',
+                  fontWeight: '900', border: '3px solid var(--crayon-dark)',
+                  boxShadow: '4px 4px 0px rgba(0,0,0,0.2)', textShadow: '1px 1px 2px rgba(0,0,0,0.3)'
                 }}>
-                  #{(outerTaskPage - 1) * tasksPerPage + index + 1}
-                </span>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <div style={{ 
-                    backgroundColor: task.completionRate === 100 ? 'var(--crayon-green)' : (task.isExpired ? 'var(--crayon-red)' : (Date.now() < task.startDate ? '#9e9e9e' : 'var(--crayon-orange)')), 
-                    color: 'white', padding: '4px 12px',
-                    borderRadius: '10px', transform: 'rotate(2deg)', fontSize: '1rem',
-                    fontWeight: '900', border: '2.5px solid var(--crayon-dark)',
-                    boxShadow: '3px 3px 0px rgba(0,0,0,0.2)', textShadow: '1px 1px 2px rgba(0,0,0,0.3)',
-                    whiteSpace: 'nowrap'
-                  }}>
-                    {task.completionRate === 100 ? '已完成' : (task.isExpired ? '未完成' : (Date.now() < task.startDate ? '未開始' : '進行中'))}
-                  </div>
-                  <div style={{ 
-                    backgroundColor: task.isExpired ? '#ffebee' : '#e8f5e9', 
-                    color: task.isExpired ? 'var(--crayon-red)' : '#1b5e20', 
-                    padding: '4px 10px',
-                    borderRadius: '10px', fontSize: '0.95rem',
-                    fontWeight: '900', border: '2.5px solid var(--crayon-dark)',
-                    whiteSpace: 'nowrap'
-                  }}>
-                    {task.isExpired ? '已到期' : '未到期'}
-                  </div>
+                  {task.completionRate === 100 ? '已完成' : (task.isExpired ? '未完成' : (Date.now() < task.startDate ? '未開始' : '進行中'))}
+                </div>
+                <div style={{ 
+                  backgroundColor: task.isExpired ? '#ffebee' : '#e8f5e9', 
+                  color: task.isExpired ? 'var(--crayon-red)' : 'var(--crayon-green)', 
+                  padding: '5px 15px',
+                  borderRadius: '10px', fontSize: '1.2rem',
+                  fontWeight: '900', border: '3px solid var(--crayon-dark)'
+                }}>
+                  {task.isExpired ? '已到期' : '未到期'}
                 </div>
               </div>
               
-              {/* 完整寬度任務標題 */}
-              <h3 style={{
+              {/* 避開右上方狀態印章區域並支援多行完整顯示之標題 */}
+              <div style={{
                 margin: '0 0 14px 0',
-                borderBottom: '2px dashed var(--crayon-dark)',
-                paddingBottom: '8px',
-                fontSize: '1.35rem',
-                lineHeight: 1.4,
-                wordBreak: 'break-word',
+                paddingRight: '116px',
+                paddingBottom: '10px',
+                minHeight: '86px',
+                borderBottom: '2px solid var(--crayon-dark)',
                 display: 'flex',
-                alignItems: 'flex-start',
+                flexDirection: 'column',
+                justifyContent: 'center',
                 gap: '6px'
               }}>
-                <span style={{ flexShrink: 0 }}>📝</span>
-                <span>{task.name}</span>
-              </h3>
+                <div>
+                  <span style={{
+                    display: 'inline-block',
+                    backgroundColor: 'var(--crayon-dark)',
+                    color: 'white',
+                    padding: '2px 10px',
+                    borderRadius: '15px',
+                    fontSize: '0.95rem',
+                    fontWeight: 'bold'
+                  }}>
+                    #{(outerTaskPage - 1) * tasksPerPage + index + 1}
+                  </span>
+                </div>
+                <h3 style={{
+                  margin: 0,
+                  fontSize: '1.3rem',
+                  lineHeight: 1.4,
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '6px'
+                }}>
+                  <span style={{ flexShrink: 0 }}>📝</span>
+                  <span>{task.name}</span>
+                </h3>
+              </div>
               
               <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
                 <button 
