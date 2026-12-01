@@ -1,16 +1,41 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { getTaiwanDateInfo } from '../utils/taiwanFestivals';
 import type { TaiwanDateInfo } from '../utils/taiwanFestivals';
 import FloatingCalculator from './FloatingCalculator';
 import { useAuth } from '../contexts/AuthContext';
+import type { ModulePermissions } from '../types';
 
-const navAccent = (color: string): CSSProperties =>
-  ({ '--nav-crayon-color': color } as CSSProperties);
+interface NavCrayonItem {
+  to: string;
+  end?: boolean;
+  permission: keyof ModulePermissions;
+  icon: string;
+  label: string;
+  bodyColor: string;
+  wrapperColor: string;
+  tipShade: string;
+}
+
+const NAV_CRAYONS: NavCrayonItem[] = [
+  { to: '/', end: true, permission: 'dashboard', icon: '📊', label: '儀表板', bodyColor: '#e84a5f', wrapperColor: '#ffe0e5', tipShade: '#c63247' },
+  { to: '/dispatch', permission: 'dispatch', icon: '📤', label: '盤點單派送', bodyColor: '#f58634', wrapperColor: '#ffead6', tipShade: '#d46819' },
+  { to: '/tickets', permission: 'tickets', icon: '📝', label: '盤點單管理', bodyColor: '#f0bd24', wrapperColor: '#fff6cc', tipShade: '#cc9b0e' },
+  { to: '/workflow-tickets', permission: 'workflowTickets', icon: '🔄', label: '盤點單流程', bodyColor: '#67b831', wrapperColor: '#e3f7d4', tipShade: '#4d961d' },
+  { to: '/tasks', permission: 'tasks', icon: '🎯', label: '盤點任務', bodyColor: '#1ea87a', wrapperColor: '#d3f5e9', tipShade: '#13825d' },
+  { to: '/additional-tickets', permission: 'tickets', icon: '➕', label: '追加盤點', bodyColor: '#199cb0', wrapperColor: '#d2f2f7', tipShade: '#0f7a8b' },
+  { to: '/workflow', permission: 'workflow', icon: '🔀', label: '流程管理', bodyColor: '#2f80ed', wrapperColor: '#dbeaff', tipShade: '#1d62c4' },
+  { to: '/materials', permission: 'materials', icon: '📦', label: '物料庫存', bodyColor: '#5661d6', wrapperColor: '#e1e4ff', tipShade: '#3c46b5' },
+  { to: '/item-details', permission: 'itemDetails', icon: '📑', label: '盤點項目明細', bodyColor: '#8e54e9', wrapperColor: '#ede0ff', tipShade: '#6e35c9' },
+  { to: '/statistics', permission: 'statistics', icon: '📈', label: '統計作業', bodyColor: '#d946a8', wrapperColor: '#fce0f3', tipShade: '#b52a87' },
+  { to: '/personnel', permission: 'personnel', icon: '👥', label: '人員管理', bodyColor: '#ff6f61', wrapperColor: '#ffe2df', tipShade: '#dc4f42' },
+  { to: '/system', permission: 'system', icon: '⚙️', label: '系統管理', bodyColor: '#9c6644', wrapperColor: '#f2e3d9', tipShade: '#7a4b2e' }
+];
 
 export default function Layout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { hasPermission, logout, currentUser } = useAuth();
   const [dateInfo, setDateInfo] = useState<TaiwanDateInfo | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -29,6 +54,11 @@ export default function Layout() {
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const visibleCrayons = NAV_CRAYONS.filter(item => hasPermission(item.permission, 'view'));
+  const activeCrayon =
+    NAV_CRAYONS.find(item => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to))) ||
+    NAV_CRAYONS[0];
 
   return (
     <div className="app-container">
@@ -213,121 +243,139 @@ export default function Layout() {
       </header>
 
       <div className="layout">
-        <aside className="sidebar doodle-border">
-          {/* Sketchbook Binder Punch Holes */}
-          <div className="sidebar-holes" aria-hidden="true">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <span key={idx} className="sidebar-hole" />
+        {/* 左方蠟筆盒功能列 */}
+        <aside className="sidebar crayon-box" aria-label="功能蠟筆盒">
+          {/* 蠟筆盒頂部經典盒蓋標籤 */}
+          <div className="crayon-box-lid">
+            <div className="crayon-box-badge">
+              <span>🖍️ {visibleCrayons.length}色 蠟筆盒</span>
+            </div>
+            <div className="crayon-box-wave" aria-hidden="true" />
+          </div>
+
+          {/* 蠟筆盒內槽與每支不同顏色蠟筆 */}
+          <nav className="crayon-box-tray">
+            {visibleCrayons.map(item => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                style={
+                  {
+                    '--crayon-body': item.bodyColor,
+                    '--crayon-wrapper': item.wrapperColor,
+                    '--crayon-tip-shade': item.tipShade
+                  } as CSSProperties
+                }
+                className={({ isActive }) => (isActive ? 'crayon-stick active' : 'crayon-stick')}
+              >
+                {/* 蠟筆左端蠟質尾帽 */}
+                <span className="crayon-tail" aria-hidden="true" />
+                {/* 蠟筆中段紙套（含雙黑條紋與功能文字） */}
+                <span className="crayon-sleeve">
+                  <span className="crayon-band left" aria-hidden="true" />
+                  <span className="crayon-label-content">
+                    <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+                    <span className="crayon-label-text">{item.label}</span>
+                  </span>
+                  <span className="crayon-band right" aria-hidden="true" />
+                </span>
+                {/* 蠟筆右端尖頭筆尖 */}
+                <svg
+                  className="crayon-tip-svg"
+                  width="32"
+                  height="46"
+                  viewBox="0 0 32 46"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  {/* 筆頸 */}
+                  <path
+                    d="M0 2 H8 L29 17.5 C31 19 31 27 29 28.5 L8 44 H0 Z"
+                    fill={item.bodyColor}
+                  />
+                  {/* 下半部立體陰影 */}
+                  <path
+                    d="M0 26 H9 L29 23.5 C31 25 30.5 27.5 29 28.5 L8 44 H0 Z"
+                    fill={item.tipShade}
+                    opacity="0.55"
+                  />
+                  {/* 上緣蠟質反光筆觸 */}
+                  <path
+                    d="M2 8 H9 L24 18"
+                    stroke="rgba(255,255,255,0.58)"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                  />
+                  {/* 外框炭筆描邊 */}
+                  <path
+                    d="M0 2 H8 L29 17.5 C31 19 31 27 29 28.5 L8 44 H0"
+                    stroke="#2c2a29"
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
+                  />
+                  <line x1="8" y1="2" x2="8" y2="44" stroke="#2c2a29" strokeWidth="2" />
+                </svg>
+              </NavLink>
             ))}
-          </div>
-
-          <div className="sidebar-section-label">
-            <span>📌 功能目錄</span>
-            <span style={{ fontSize: '0.8rem', color: 'var(--crayon-orange)' }}>✎ 手帳</span>
-          </div>
-
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {hasPermission('dashboard', 'view') && (
-              <NavLink to="/" end style={navAccent('#2f80ed')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">📊</span>
-                <span>儀表板</span>
-              </NavLink>
-            )}
-            {hasPermission('dispatch', 'view') && (
-              <NavLink to="/dispatch" style={navAccent('#f58634')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">📤</span>
-                <span>盤點單派送</span>
-              </NavLink>
-            )}
-            {hasPermission('tickets', 'view') && (
-              <NavLink to="/tickets" style={navAccent('#e84a5f')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">📝</span>
-                <span>盤點單管理</span>
-              </NavLink>
-            )}
-            {hasPermission('workflowTickets', 'view') && (
-              <NavLink to="/workflow-tickets" style={navAccent('#8e54e9')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">🔄</span>
-                <span>盤點單流程</span>
-              </NavLink>
-            )}
-            {hasPermission('tasks', 'view') && (
-              <NavLink to="/tasks" style={navAccent('#2ecc71')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">🎯</span>
-                <span>盤點任務</span>
-              </NavLink>
-            )}
-            {hasPermission('tickets', 'view') && (
-              <NavLink to="/additional-tickets" style={navAccent('#ff7aa2')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">➕</span>
-                <span>追加盤點</span>
-              </NavLink>
-            )}
-            {hasPermission('workflow', 'view') && (
-              <NavLink to="/workflow" style={navAccent('#1aa6a6')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">🔀</span>
-                <span>流程管理</span>
-              </NavLink>
-            )}
-            {hasPermission('materials', 'view') && (
-              <NavLink to="/materials" style={navAccent('#f58634')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">📦</span>
-                <span>物料庫存</span>
-              </NavLink>
-            )}
-            {hasPermission('itemDetails', 'view') && (
-              <NavLink to="/item-details" style={navAccent('#2f80ed')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">📑</span>
-                <span>盤點項目明細</span>
-              </NavLink>
-            )}
-            {hasPermission('statistics', 'view') && (
-              <NavLink to="/statistics" style={navAccent('#e84a5f')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">📈</span>
-                <span>統計作業</span>
-              </NavLink>
-            )}
-            {hasPermission('personnel', 'view') && (
-              <NavLink to="/personnel" style={navAccent('#2ecc71')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">👥</span>
-                <span>人員管理</span>
-              </NavLink>
-            )}
-            {hasPermission('system', 'view') && (
-              <NavLink to="/system" style={navAccent('#8e54e9')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <span className="nav-icon" aria-hidden="true">⚙️</span>
-                <span>系統管理</span>
-              </NavLink>
-            )}
           </nav>
 
-          {/* Cute Mini Crayon Box Footer */}
-          <div className="crayon-palette-bar" aria-hidden="true">
-            <svg width="168" height="32" viewBox="0 0 168 32" fill="none">
-              {[
-                { x: 6, color: '#e84a5f' },
-                { x: 34, color: '#f58634' },
-                { x: 62, color: '#ffe066' },
-                { x: 90, color: '#2ecc71' },
-                { x: 118, color: '#2f80ed' },
-                { x: 146, color: '#8e54e9' }
-              ].map((c, idx) => (
-                <g key={idx} transform={`translate(${c.x}, 0)`}>
-                  <polygon points="8,2 14,10 2,10" fill={c.color} stroke="#2c2a29" strokeWidth="1.8" strokeLinejoin="round" />
-                  <rect x="2" y="10" width="12" height="19" rx="2" fill={c.color} stroke="#2c2a29" strokeWidth="1.8" />
-                  <line x1="2" y1="15" x2="14" y2="15" stroke="#2c2a29" strokeWidth="1.6" />
-                  <line x1="2" y1="24" x2="14" y2="24" stroke="#2c2a29" strokeWidth="1.6" />
-                </g>
-              ))}
-            </svg>
-            <span style={{ fontSize: '0.78rem', color: '#847b72', fontWeight: 'bold', letterSpacing: '0.08em' }}>
-              🖍️ CRAYON TRACKER
-            </span>
+          {/* 蠟筆盒底緣標牌 */}
+          <div className="crayon-box-footer" aria-hidden="true">
+            <span className="crayon-box-footer-tag">✨ 點選抽出蠟筆開畫！</span>
           </div>
         </aside>
 
-        <main className="main-content doodle-border">
-          <Outlet />
+        {/* 右方素描畫紙主內容區 */}
+        <main
+          className="main-content sketchbook-paper"
+          style={{ '--active-crayon-color': activeCrayon.bodyColor } as CSSProperties}
+        >
+          {/* 畫紙左側活頁線圈與打孔 */}
+          <div className="paper-spiral-binding" aria-hidden="true">
+            {Array.from({ length: 14 }).map((_, idx) => (
+              <span key={idx} className="paper-spiral-ring">
+                <span className="paper-spiral-wire" />
+                <span className="paper-spiral-hole" />
+              </span>
+            ))}
+          </div>
+
+          {/* 畫紙頂部紙膠帶與當前抽出蠟筆手繪波浪線 */}
+          <span
+            className="crayon-tape blue"
+            aria-hidden="true"
+            style={{ top: '-11px', left: '44px', transform: 'rotate(-4deg)', width: '88px' }}
+          />
+          <span
+            className="crayon-tape green"
+            aria-hidden="true"
+            style={{ top: '-10px', right: '40px', transform: 'rotate(5deg)', width: '82px' }}
+          />
+
+          <div className="sketchbook-crayon-stroke-bar" aria-hidden="true">
+            <svg width="100%" height="14" viewBox="0 0 800 14" preserveAspectRatio="none" fill="none">
+              <path
+                d="M4 8 C 55 2, 110 13, 175 7 C 240 1, 305 13, 380 7 C 455 2, 520 12, 595 6 C 670 1, 735 12, 796 6"
+                stroke={activeCrayon.bodyColor}
+                strokeWidth="5.5"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              <path
+                d="M12 10 C 70 5, 130 12, 200 8 C 270 4, 340 12, 420 8 C 500 4, 570 12, 650 7 C 710 4, 755 10, 790 8"
+                stroke={activeCrayon.bodyColor}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeDasharray="10 7"
+                opacity="0.45"
+              />
+            </svg>
+          </div>
+
+          <div className="sketchbook-page-inner">
+            <Outlet />
+          </div>
         </main>
       </div>
 
