@@ -235,10 +235,10 @@ export default function FloatingCalculator() {
           top: '50%',
           transform: 'translateY(-50%)',
           zIndex: 1000,
-          backgroundColor: 'white',
-          padding: '25px',
-          width: '350px',
-          boxShadow: '5px 5px 15px rgba(0,0,0,0.3)',
+          backgroundColor: 'var(--crayon-paper)',
+          padding: '24px',
+          width: '355px',
+          boxShadow: '7px 7px 0px rgba(44, 42, 41, 0.24)',
           maxHeight: '90vh',
           overflowY: 'auto'
         }} className="doodle-border">

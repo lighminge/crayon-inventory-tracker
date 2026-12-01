@@ -163,49 +163,158 @@ export default function Login() {
   };
 
   return (
-    <div style={{ textAlign: 'center', marginTop: '100px' }}>
-      <form onSubmit={handleLogin} className="doodle-border" style={{ padding: '40px', maxWidth: '400px', margin: '0 auto', backgroundColor: 'white' }}>
-        <h2 style={{ color: 'var(--crayon-dark)', marginTop: 0 }}>🔐 系統登入</h2>
-        <p style={{ color: '#666', marginBottom: '20px' }}>歡迎回來，請輸入帳號密碼</p>
-        
+    <div className="crayon-login-stage">
+      {/* Decorative Hand-Drawn Background Doodles */}
+      <svg
+        aria-hidden="true"
+        width="130"
+        height="130"
+        viewBox="0 0 130 130"
+        fill="none"
+        style={{ position: 'fixed', top: '48px', left: '40px', opacity: 0.35, pointerEvents: 'none' }}
+      >
+        <path
+          d="M65 14L75 44L107 44L81 62L91 92L65 74L39 92L49 62L23 44L55 44L65 14Z"
+          fill="#ffe066"
+          stroke="#2c2a29"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <circle cx="106" cy="24" r="6" fill="#ff7aa2" stroke="#2c2a29" strokeWidth="2" />
+      </svg>
+
+      <svg
+        aria-hidden="true"
+        width="150"
+        height="110"
+        viewBox="0 0 150 110"
+        fill="none"
+        style={{ position: 'fixed', bottom: '36px', right: '42px', opacity: 0.35, pointerEvents: 'none' }}
+      >
+        <path
+          d="M20 75C20 58 34 48 48 50C54 32 76 24 94 34C108 32 126 42 128 58C138 62 140 78 128 84H32C24 84 20 80 20 75Z"
+          fill="#d6ecff"
+          stroke="#2c2a29"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path d="M18 96C46 89 82 103 132 94" stroke="#f58634" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+
+      <form onSubmit={handleLogin} className="doodle-border crayon-login-card">
+        {/* Top Washi Tape Holding Login Card */}
+        <span
+          className="crayon-tape"
+          aria-hidden="true"
+          style={{ top: '-12px', left: '50%', transform: 'translateX(-50%) rotate(-2deg)', width: '112px' }}
+        />
+
+        {/* Hand-Drawn Crayon Box Emblem */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
+          <svg width="88" height="62" viewBox="0 0 88 62" fill="none" aria-hidden="true">
+            {[
+              { x: 10, y: 12, rot: -10, color: '#e84a5f' },
+              { x: 26, y: 6, rot: -3, color: '#ffe066' },
+              { x: 43, y: 4, rot: 2, color: '#2ecc71' },
+              { x: 60, y: 10, rot: 9, color: '#2f80ed' }
+            ].map((c, idx) => (
+              <g key={idx} transform={`translate(${c.x}, ${c.y}) rotate(${c.rot})`}>
+                <polygon points="7,0 13,10 1,10" fill={c.color} stroke="#2c2a29" strokeWidth="2.2" strokeLinejoin="round" />
+                <rect x="1" y="10" width="12" height="32" rx="2" fill={c.color} stroke="#2c2a29" strokeWidth="2.2" />
+                <line x1="1" y1="17" x2="13" y2="17" stroke="#2c2a29" strokeWidth="2" />
+                <line x1="1" y1="32" x2="13" y2="32" stroke="#2c2a29" strokeWidth="2" />
+              </g>
+            ))}
+            <rect x="8" y="34" width="72" height="24" rx="5" fill="#fff7e0" stroke="#2c2a29" strokeWidth="2.6" />
+            <text x="44" y="50" textAnchor="middle" fill="#2c2a29" fontSize="11" fontWeight="bold">
+              CRAYON
+            </text>
+          </svg>
+        </div>
+
+        <div
+          style={{
+            display: 'inline-block',
+            backgroundColor: 'var(--crayon-yellow)',
+            border: '2px dashed var(--crayon-dark)',
+            borderRadius: '18px',
+            padding: '2px 14px',
+            fontSize: '0.92rem',
+            fontWeight: 'bold',
+            marginBottom: '8px',
+            transform: 'rotate(-1deg)'
+          }}
+        >
+          🖍️ 塗鴉風盤點派發管理系統
+        </div>
+
+        <h2 style={{ color: 'var(--crayon-dark)', marginTop: '4px', marginBottom: '6px', fontSize: '1.9rem' }}>
+          🔐 系統登入
+        </h2>
+        <p style={{ color: '#6b635b', marginBottom: '22px', fontSize: '1rem' }}>
+          歡迎回來！請輸入您的帳號與密碼開始盤點手帳
+        </p>
+
         {error && (
-          <div style={{ backgroundColor: '#ffebee', color: 'var(--crayon-red)', padding: '10px', borderRadius: '5px', marginBottom: '20px', fontWeight: 'bold' }}>
-            {error}
+          <div
+            style={{
+              backgroundColor: '#ffebee',
+              color: '#c62828',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              border: '2px dashed var(--crayon-red)',
+              marginBottom: '20px',
+              fontWeight: 'bold'
+            }}
+          >
+            ⚠️ {error}
           </div>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-          <input 
-            className="doodle-input" 
-            type="text" 
-            placeholder="輸入帳號" 
-            autoComplete="username"
-            value={username}
-            onChange={e => setUsername(e.target.value)}
-            disabled={remainingSeconds > 0}
-            required
-          />
-          <input 
-            className="doodle-input" 
-            type="password" 
-            placeholder="輸入密碼" 
-            autoComplete="current-password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            disabled={remainingSeconds > 0}
-            required
-          />
-          <button 
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', textAlign: 'left' }}>
+          <div>
+            <label htmlFor="login-username" style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px', fontSize: '0.98rem' }}>
+              👤 登入帳號
+            </label>
+            <input
+              id="login-username"
+              className="doodle-input"
+              type="text"
+              placeholder="請輸入帳號"
+              autoComplete="username"
+              value={username}
+              onChange={e => setUsername(e.target.value)}
+              disabled={remainingSeconds > 0}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="login-password" style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px', fontSize: '0.98rem' }}>
+              🔑 登入密碼
+            </label>
+            <input
+              id="login-password"
+              className="doodle-input"
+              type="password"
+              placeholder="請輸入密碼"
+              autoComplete="current-password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              disabled={remainingSeconds > 0}
+              required
+            />
+          </div>
+          <button
             type="submit"
-            className="doodle-button" 
-            style={{ width: '100%', marginTop: '10px', opacity: remainingSeconds > 0 ? 0.6 : 1 }}
+            className="doodle-button"
+            style={{ width: '100%', marginTop: '8px', padding: '11px 16px', fontSize: '1.2rem' }}
             disabled={loading || remainingSeconds > 0}
           >
             {remainingSeconds > 0
               ? `⏳ 請稍候 (${remainingSeconds}s)`
               : loading
-              ? '登入中...'
-              : '🚀 登入'}
+              ? '🎨 登入中...'
+              : '🚀 進入系統'}
           </button>
         </div>
       </form>
