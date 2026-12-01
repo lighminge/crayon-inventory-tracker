@@ -142,7 +142,8 @@ export default function Dashboard() {
   // Dashboard Chart State
   const [chartType, setChartType] = useState<'bar' | 'line' | 'composed'>('bar');
   const [chartMetric, setChartMetric] = useState<'ticketCount' | 'itemCount' | 'all'>('all');
-  const [chartStatusFilter, setChartStatusFilter] = useState<'all' | 'closed' | 'unclosed'>('closed');
+  const [chartCategoryFilter, setChartCategoryFilter] = useState<'全部' | '一般' | '追加'>('一般');
+  const [chartStatusFilter, setChartStatusFilter] = useState<'all' | 'closed' | 'unclosed' | 'inventoried'>('closed');
   
   // Dashboard Unclosed State
   const [unclosedAssigneeFilter, setUnclosedAssigneeFilter] = useState<string>('all');
@@ -210,8 +211,8 @@ export default function Dashboard() {
   const [printingAllPersonnel, setPrintingAllPersonnel] = useState<boolean>(false);
   const [personnelPrintMode, setPersonnelPrintMode] = useState<'detail' | 'summary'>('detail');
   const [excludeZeroPersonnel, setExcludeZeroPersonnel] = useState<boolean>(false);
-  const [personnelSortBy, setPersonnelSortBy] = useState<'employeeId' | 'name' | 'doingCount'>('employeeId');
-  const [personnelSortOrder, setPersonnelSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [personnelSortBy, setPersonnelSortBy] = useState<'employeeId' | 'name' | 'doingCount'>('doingCount');
+  const [personnelSortOrder, setPersonnelSortOrder] = useState<'asc' | 'desc'>('desc');
   const printAllPersonnelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -304,6 +305,36 @@ export default function Dashboard() {
     return res;
   }, [tickets, globalYear, selectedTaskId, personnelTicketType, categoryFilter]);
 
+  // '盤點中' workflow stage ID for completed inventory ticket statistics
+  const invStageId = useMemo(() => {
+    const stage = workflows.find(w => w.name === '盤點中');
+    return stage ? stage.id : null;
+  }, [workflows]);
+
+  // 近六個月盤點數量獨立篩選基準（依盤點種類：全部 / 一般 / 追加）
+  const chartBaseTickets = useMemo(() => {
+    let res = tickets.filter(t =>
+      chartCategoryFilter === '全部'
+        ? true
+        : chartCategoryFilter === '追加'
+        ? !!t.isAdditional
+        : !t.isAdditional
+    );
+    if (globalYear !== '') {
+      res = res.filter(t => {
+        const d = t.dispatchDate ? new Date(t.dispatchDate) : null;
+        return d && d.getFullYear() === globalYear;
+      });
+    }
+    if (selectedTaskId) {
+      res = res.filter(t => t.taskId === selectedTaskId);
+    }
+    if (personnelTicketType) {
+      res = res.filter(t => t.ticketType === personnelTicketType);
+    }
+    return res;
+  }, [tickets, chartCategoryFilter, globalYear, selectedTaskId, personnelTicketType]);
+
   const getFirstStageDate = (t: InventoryTicket) => {
     if (t.stageDates && Object.keys(t.stageDates).length > 0) {
       return Math.min(...Object.values(t.stageDates));
@@ -357,10 +388,17 @@ export default function Dashboard() {
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const monthStr = `${d.getMonth() + 1}月`;
-      const monthTickets = filteredTickets.filter(t => {
+      const monthTickets = chartBaseTickets.filter(t => {
         if (!t.dispatchDate) return false;
         if (chartStatusFilter === 'closed' && !t.closeDate) return false;
         if (chartStatusFilter === 'unclosed' && t.closeDate) return false;
+        if (chartStatusFilter === 'inventoried') {
+          if (t.isAdditional) {
+            if (!t.closeDate) return false;
+          } else {
+            if (!invStageId || !t.stageDates || !t.stageDates[invStageId]) return false;
+          }
+        }
         const td = new Date(t.dispatchDate);
         return td.getFullYear() === d.getFullYear() && td.getMonth() === d.getMonth();
       });
@@ -370,7 +408,7 @@ export default function Dashboard() {
     }
 
     return { total, totalItems, closed, closedItems, inProgress, inProgressItems, completionRate, itemCompletionRate, avgDays, chartData };
-  }, [filteredTickets, holidays, calendarWeekStart, chartStatusFilter]);
+  }, [filteredTickets, chartBaseTickets, holidays, calendarWeekStart, chartStatusFilter, invStageId]);
 
   // Personnel specific stats for selected month
   const personnelStats = useMemo(() => {
@@ -802,12 +840,6 @@ export default function Dashboard() {
       name, count: map[name].count, itemCount: map[name].itemCount, color: personnelColors[name] || '#999999'
     })).sort((a, b) => b.count - a.count);
   }, [monthTicketsList, personnel, personnelColors]);
-
-  // '盤點中' workflow stage ID for completed inventory ticket statistics
-  const invStageId = useMemo(() => {
-    const stage = workflows.find(w => w.name === '盤點中');
-    return stage ? stage.id : null;
-  }, [workflows]);
 
   // Weekly completed calendar logic (based on '盤點中' workflow date)
   const weeklyCompletedCalendarData = useMemo(() => {
@@ -2196,13 +2228,22 @@ export default function Dashboard() {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px dashed var(--crayon-dark)', paddingBottom: '10px', gap: '10px', flexWrap: 'wrap' }}>
             <h3 style={{ margin: 0, whiteSpace: 'nowrap', flexShrink: 0 }}>📈 近六個月盤點數量</h3>
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'nowrap' }}>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
+                <label style={{ fontWeight: 'bold', marginRight: '4px', fontSize: '0.95rem' }}>盤點種類：</label>
+                <select className="doodle-input" style={{ width: 'auto', padding: '4px 8px', fontSize: '0.95rem' }} value={chartCategoryFilter} onChange={e => setChartCategoryFilter(e.target.value as '全部' | '一般' | '追加')}>
+                  <option value="全部">全部</option>
+                  <option value="一般">一般</option>
+                  <option value="追加">追加</option>
+                </select>
+              </div>
               <div style={{ display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
                 <label style={{ fontWeight: 'bold', marginRight: '4px', fontSize: '0.95rem' }}>盤點單狀態：</label>
-                <select className="doodle-input" style={{ width: 'auto', padding: '4px 8px', fontSize: '0.95rem' }} value={chartStatusFilter} onChange={e => setChartStatusFilter(e.target.value as 'all' | 'closed' | 'unclosed')}>
+                <select className="doodle-input" style={{ width: 'auto', padding: '4px 8px', fontSize: '0.95rem' }} value={chartStatusFilter} onChange={e => setChartStatusFilter(e.target.value as 'all' | 'closed' | 'unclosed' | 'inventoried')}>
                   <option value="all">全部</option>
                   <option value="closed">已結案</option>
                   <option value="unclosed">未結案</option>
+                  <option value="inventoried">已盤點</option>
                 </select>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>

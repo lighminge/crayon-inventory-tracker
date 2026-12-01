@@ -353,7 +353,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Sketchbook Sidebar with Notebook Binder Holes */
 .sidebar {
-  width: 256px;
+  width: 280px;
   flex-shrink: 0;
   padding: 20px 18px 18px 28px;
   display: flex;
@@ -416,27 +416,37 @@ h1, h2, h3, h4, h5, h6 {
 .nav-link {
   text-decoration: none;
   color: var(--crayon-dark);
-  font-size: 1.18rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  padding: 10px 14px;
+  padding: 11px 14px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  white-space: nowrap;
   border: 2px solid transparent;
   border-radius: var(--doodle-radius-alt);
   position: relative;
   transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
+.nav-icon {
+  font-size: 1.62rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .nav-link::before {
   content: '';
-  width: 8px;
-  height: 8px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background-color: var(--nav-crayon-color, var(--crayon-blue));
-  border: 1.5px solid var(--crayon-dark);
+  border: 2px solid var(--crayon-dark);
   flex-shrink: 0;
-  opacity: 0.7;
+  opacity: 0.8;
   transition: transform 0.16s ease, opacity 0.16s ease;
 }
 

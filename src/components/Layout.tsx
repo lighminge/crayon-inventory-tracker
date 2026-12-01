@@ -229,62 +229,74 @@ export default function Layout() {
           <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {hasPermission('dashboard', 'view') && (
               <NavLink to="/" end style={navAccent('#2f80ed')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                📊 儀表板
+                <span className="nav-icon" aria-hidden="true">📊</span>
+                <span>儀表板</span>
               </NavLink>
             )}
             {hasPermission('dispatch', 'view') && (
               <NavLink to="/dispatch" style={navAccent('#f58634')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                📤 盤點單派送
+                <span className="nav-icon" aria-hidden="true">📤</span>
+                <span>盤點單派送</span>
               </NavLink>
             )}
             {hasPermission('tickets', 'view') && (
               <NavLink to="/tickets" style={navAccent('#e84a5f')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                📝 盤點單管理
+                <span className="nav-icon" aria-hidden="true">📝</span>
+                <span>盤點單管理</span>
               </NavLink>
             )}
             {hasPermission('workflowTickets', 'view') && (
               <NavLink to="/workflow-tickets" style={navAccent('#8e54e9')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                🔄 盤點單流程
+                <span className="nav-icon" aria-hidden="true">🔄</span>
+                <span>盤點單流程</span>
               </NavLink>
             )}
             {hasPermission('tasks', 'view') && (
               <NavLink to="/tasks" style={navAccent('#2ecc71')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                🎯 盤點任務
+                <span className="nav-icon" aria-hidden="true">🎯</span>
+                <span>盤點任務</span>
               </NavLink>
             )}
             {hasPermission('tickets', 'view') && (
               <NavLink to="/additional-tickets" style={navAccent('#ff7aa2')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                ➕ 追加盤點
+                <span className="nav-icon" aria-hidden="true">➕</span>
+                <span>追加盤點</span>
               </NavLink>
             )}
             {hasPermission('workflow', 'view') && (
               <NavLink to="/workflow" style={navAccent('#1aa6a6')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                🔀 流程管理
+                <span className="nav-icon" aria-hidden="true">🔀</span>
+                <span>流程管理</span>
               </NavLink>
             )}
             {hasPermission('materials', 'view') && (
               <NavLink to="/materials" style={navAccent('#f58634')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                📦 物料庫存
+                <span className="nav-icon" aria-hidden="true">📦</span>
+                <span>物料庫存</span>
               </NavLink>
             )}
             {hasPermission('itemDetails', 'view') && (
               <NavLink to="/item-details" style={navAccent('#2f80ed')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                📑 盤點項目明細
+                <span className="nav-icon" aria-hidden="true">📑</span>
+                <span>盤點項目明細</span>
               </NavLink>
             )}
             {hasPermission('statistics', 'view') && (
               <NavLink to="/statistics" style={navAccent('#e84a5f')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                📈 統計作業
+                <span className="nav-icon" aria-hidden="true">📈</span>
+                <span>統計作業</span>
               </NavLink>
             )}
             {hasPermission('personnel', 'view') && (
               <NavLink to="/personnel" style={navAccent('#2ecc71')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                👥 人員管理
+                <span className="nav-icon" aria-hidden="true">👥</span>
+                <span>人員管理</span>
               </NavLink>
             )}
             {hasPermission('system', 'view') && (
               <NavLink to="/system" style={navAccent('#8e54e9')} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                ⚙️ 系統管理
+                <span className="nav-icon" aria-hidden="true">⚙️</span>
+                <span>系統管理</span>
               </NavLink>
             )}
           </nav>
