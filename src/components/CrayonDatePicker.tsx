@@ -23,8 +23,8 @@ export default function CrayonDatePicker({ value, onChange, placeholder = '選�
   const updatePosition = useCallback(() => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const popupWidth = 260;
-    const popupHeight = 340;
+    const popupWidth = 272;
+    const popupHeight = 350;
     let top = rect.bottom + 6;
     let left = rect.left;
 
@@ -148,33 +148,35 @@ export default function CrayonDatePicker({ value, onChange, placeholder = '選�
             zIndex: 20000,
             backgroundColor: 'var(--crayon-paper)',
             padding: '15px',
-            width: '260px',
-            boxShadow: '4px 4px 0px rgba(0,0,0,0.2)'
+            width: '272px',
+            boxShadow: '6px 6px 0px rgba(44, 42, 41, 0.25)'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', padding: '6px 8px', backgroundColor: 'var(--crayon-yellow)', border: '2px dashed var(--crayon-dark)', borderRadius: '10px' }}>
             <button 
+              type="button"
               className="doodle-button" 
-              style={{ padding: '2px 8px', minHeight: '30px', fontSize: '1rem' }} 
+              style={{ padding: '2px 9px', minHeight: '28px', fontSize: '0.95rem', backgroundColor: 'white', color: 'var(--crayon-dark)', textShadow: 'none' }} 
               onClick={(e) => { e.preventDefault(); handlePrevMonth(); }}
             >
               &lt;
             </button>
-            <div style={{ fontWeight: 'bold', fontSize: '1.1rem', color: 'var(--crayon-blue)' }}>
-              {currentMonth.getFullYear()}年 {currentMonth.getMonth() + 1}月
+            <div style={{ fontWeight: 'bold', fontSize: '1.1rem', color: 'var(--crayon-dark)' }}>
+              🖍️ {currentMonth.getFullYear()}年 {currentMonth.getMonth() + 1}月
             </div>
             <button 
+              type="button"
               className="doodle-button" 
-              style={{ padding: '2px 8px', minHeight: '30px', fontSize: '1rem' }} 
+              style={{ padding: '2px 9px', minHeight: '28px', fontSize: '0.95rem', backgroundColor: 'white', color: 'var(--crayon-dark)', textShadow: 'none' }} 
               onClick={(e) => { e.preventDefault(); handleNextMonth(); }}
             >
               &gt;
             </button>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '5px', textAlign: 'center', marginBottom: '5px' }}>
-            {weekDays.map(wd => (
-              <div key={wd} style={{ fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--crayon-dark)' }}>{wd}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '5px', textAlign: 'center', marginBottom: '6px', paddingBottom: '4px', borderBottom: '1.5px dashed rgba(44,42,41,0.2)' }}>
+            {weekDays.map((wd, i) => (
+              <div key={wd} style={{ fontWeight: 'bold', fontSize: '0.9rem', color: i === 0 ? 'var(--crayon-red)' : i === 6 ? 'var(--crayon-blue)' : 'var(--crayon-dark)' }}>{wd}</div>
             ))}
           </div>
 
@@ -191,22 +193,22 @@ export default function CrayonDatePicker({ value, onChange, placeholder = '選�
                   key={day}
                   onClick={() => handleDateClick(day)}
                   style={{
-                    padding: '8px 0',
+                    padding: '7px 0',
                     textAlign: 'center',
                     cursor: 'pointer',
-                    borderRadius: '50%',
-                    fontWeight: isSelected ? 'bold' : 'normal',
-                    backgroundColor: isSelected ? 'var(--crayon-orange)' : (isToday ? '#ffecb3' : 'transparent'),
-                    color: isSelected ? 'white' : 'black',
-                    border: isSelected ? '2px dashed var(--crayon-dark)' : (isToday ? '1px dashed #ccc' : '1px solid transparent'),
-                    transition: 'all 0.2s',
+                    borderRadius: '52% 48% 50% 50% / 48% 52% 48% 52%',
+                    fontWeight: isSelected || isToday ? 'bold' : 'normal',
+                    backgroundColor: isSelected ? 'var(--crayon-orange)' : (isToday ? '#fff1a8' : 'transparent'),
+                    color: isSelected ? 'white' : 'var(--crayon-dark)',
+                    border: isSelected ? '2px solid var(--crayon-dark)' : (isToday ? '2px dashed var(--crayon-orange)' : '1px solid transparent'),
+                    transition: 'all 0.16s',
                     fontSize: '0.95rem'
                   }}
                   onMouseEnter={e => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = '#f0f0f0';
+                    if (!isSelected) e.currentTarget.style.backgroundColor = '#f5ebd6';
                   }}
                   onMouseLeave={e => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = isToday ? '#ffecb3' : 'transparent';
+                    if (!isSelected) e.currentTarget.style.backgroundColor = isToday ? '#fff1a8' : 'transparent';
                   }}
                 >
                   {day}
@@ -215,10 +217,26 @@ export default function CrayonDatePicker({ value, onChange, placeholder = '選�
             })}
           </div>
           
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '15px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '14px' }}>
              <button 
+                type="button"
+                className="doodle-button success" 
+                style={{ padding: '4px 12px', fontSize: '0.85rem', minHeight: '28px' }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const now = new Date();
+                  const tzoffset = now.getTimezoneOffset() * 60000;
+                  const todayStr = new Date(now.getTime() - tzoffset).toISOString().slice(0, 10);
+                  onChange(todayStr);
+                  setIsOpen(false);
+                }}
+             >
+               📍 今天
+             </button>
+             <button 
+                type="button"
                 className="doodle-button danger" 
-                style={{ padding: '4px 10px', fontSize: '0.85rem', minHeight: '28px' }}
+                style={{ padding: '4px 12px', fontSize: '0.85rem', minHeight: '28px' }}
                 onClick={(e) => { e.preventDefault(); onChange(''); setIsOpen(false); }}
              >
                清除日期

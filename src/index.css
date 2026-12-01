@@ -1,20 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Klee+One:wght@400;600&display=swap');
-
 :root {
-  /* Crayon Colors */
-  --crayon-red: #ff4d4d;
-  --crayon-blue: #4da6ff;
-  --crayon-green: #4dff4d;
-  --crayon-yellow: #ffff4d;
-  --crayon-orange: #ffb34d;
-  --crayon-purple: #b34dff;
-  --crayon-dark: #333333;
-  --crayon-bg: #f9f9f9;
-  --crayon-paper: #ffffff;
-  
-  /* Fonts */
-  --font-doodle-en: 'Caveat', cursive;
-  --font-doodle-tw: 'Klee One', cursive, sans-serif;
+  /* Warm Wax-Crayon Pigment Palette */
+  --crayon-red: #e84a5f;
+  --crayon-blue: #2f80ed;
+  --crayon-green: #2ecc71;
+  --crayon-yellow: #ffe066;
+  --crayon-orange: #f58634;
+  --crayon-purple: #8e54e9;
+  --crayon-pink: #ff7aa2;
+  --crayon-teal: #1aa6a6;
+  --crayon-dark: #2c2a29;
+  --crayon-ink: #3a3633;
+  --crayon-bg: #fdf8ec;
+  --crayon-paper: #fffdf7;
+  --crayon-cream: #fff7e0;
+  --crayon-accent: #2563eb;
+
+  /* Scrollbar contrast tokens (>= 3:1 against track) */
+  --scrollbar-thumb: #7b6b5c;
+  --scrollbar-track: #f5ebd6;
+
+  /* Hand-drawn Fonts */
+  --font-doodle-en: 'Caveat', 'Patrick Hand', cursive;
+  --font-doodle-tw: 'Klee One', 'Patrick Hand', cursive, sans-serif;
+
+  /* Sketchy Border Radii */
+  --doodle-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --doodle-radius-alt: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  --doodle-shadow: 4px 4px 0px rgba(44, 42, 41, 0.18);
+  --doodle-shadow-hover: 6px 6px 0px rgba(44, 42, 41, 0.24);
 }
 
 * {
@@ -23,122 +36,598 @@
   padding: 0;
 }
 
+html {
+  color-scheme: light;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: auto;
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-left: 1px dashed rgba(44, 42, 41, 0.15);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 2px solid var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--crayon-dark);
+  }
+}
+
+::selection {
+  background-color: #ffe066;
+  color: #2c2a29;
+}
+
 body {
   font-family: var(--font-doodle-tw);
   background-color: var(--crayon-bg);
   color: var(--crayon-dark);
-  /* Subtle paper texture background */
-  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+  accent-color: var(--crayon-accent);
+  /* Warm sketchbook paper + faint hand-drawn dot-grid & paper grain */
+  background-image:
+    radial-gradient(rgba(47, 128, 237, 0.12) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgba(245, 134, 52, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(47, 128, 237, 0.045) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23paper)' opacity='0.045'/%3E%3C/svg%3E");
+  background-size: 26px 26px, 26px 26px, 26px 26px, 120px 120px;
+  background-position: 0 0, 0 0, 0 0, 0 0;
   min-height: 100vh;
-  padding: 20px;
+  padding: 20px 22px 32px;
+  line-height: 1.5;
 }
 
-/* Doodle Border Mixin Class */
+/* Rainbow Crayon Strip along top edge of viewport */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  z-index: 1200;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--crayon-red) 0px,
+    var(--crayon-red) 90px,
+    var(--crayon-orange) 90px,
+    var(--crayon-orange) 180px,
+    var(--crayon-yellow) 180px,
+    var(--crayon-yellow) 270px,
+    var(--crayon-green) 270px,
+    var(--crayon-green) 360px,
+    var(--crayon-blue) 360px,
+    var(--crayon-blue) 450px,
+    var(--crayon-purple) 450px,
+    var(--crayon-purple) 540px
+  );
+  border-bottom: 2px solid var(--crayon-dark);
+}
+
+/* Doodle Border Card / Container */
 .doodle-border {
-  border: 3px solid var(--crayon-dark);
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  border: 2.5px solid var(--crayon-dark);
+  border-radius: var(--doodle-radius);
   background-color: var(--crayon-paper);
-  box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
-  transition: all 0.2s ease-in-out;
+  box-shadow: var(--doodle-shadow);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .doodle-border:hover {
-  box-shadow: 6px 6px 0px rgba(0,0,0,0.15);
+  box-shadow: var(--doodle-shadow-hover);
 }
 
+/* Tactile Crayon Button */
 .doodle-button {
   font-family: var(--font-doodle-tw);
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.12rem;
+  font-weight: 700;
   padding: 8px 16px;
   cursor: pointer;
   background-color: var(--crayon-blue);
-  color: white;
-  border: 2px solid var(--crayon-dark);
-  border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  background-image: repeating-linear-gradient(
+    -35deg,
+    rgba(255, 255, 255, 0.14) 0px,
+    rgba(255, 255, 255, 0.14) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+  color: #ffffff;
+  border: 2.5px solid var(--crayon-dark);
+  border-radius: var(--doodle-radius-alt);
   box-shadow: 3px 3px 0px var(--crayon-dark);
-  transition: all 0.2s;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
 }
 
-.doodle-button:hover {
+.doodle-button:hover:not(:disabled) {
+  transform: translate(-1px, -2px);
   box-shadow: 5px 5px 0px var(--crayon-dark);
+  filter: brightness(1.04);
 }
 
-.doodle-button:active {
+.doodle-button:active:not(:disabled) {
+  transform: translate(2px, 2px);
   box-shadow: 1px 1px 0px var(--crayon-dark);
+}
+
+.doodle-button:focus-visible {
+  outline: 3px dashed var(--crayon-orange);
+  outline-offset: 2px;
+}
+
+.doodle-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0px rgba(44, 42, 41, 0.4);
 }
 
 .doodle-button.danger {
   background-color: var(--crayon-red);
+  color: #ffffff;
 }
 
 .doodle-button.success {
   background-color: var(--crayon-green);
   color: var(--crayon-dark);
+  text-shadow: none;
 }
 
+.doodle-button.warning {
+  background-color: var(--crayon-yellow);
+  color: var(--crayon-dark);
+  text-shadow: none;
+}
+
+/* Sketchbook Form Inputs */
 .doodle-input {
   font-family: var(--font-doodle-tw);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
   padding: 8px 12px;
-  border: 2px solid #999;
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  background-color: transparent;
+  border: 2px solid #595552;
+  border-radius: var(--doodle-radius);
+  background-color: #fffef9;
+  color: var(--crayon-dark);
   outline: none;
   width: 100%;
+  box-shadow: inset 1px 2px 0px rgba(44, 42, 41, 0.06);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.doodle-input::placeholder {
+  color: #8c857e;
+  font-weight: 400;
+}
+
+.doodle-input:hover:not(:disabled) {
+  border-color: var(--crayon-dark);
 }
 
 .doodle-input:focus {
   border-color: var(--crayon-blue);
-  background-color: rgba(77, 166, 255, 0.05);
+  background-color: #ffffff;
+  box-shadow: 3px 3px 0px rgba(47, 128, 237, 0.28);
 }
 
+.doodle-input:user-invalid {
+  border-color: var(--crayon-red);
+  background-color: #fff5f6;
+}
+
+textarea.doodle-input {
+  resize: vertical;
+}
+
+select.doodle-input {
+  cursor: pointer;
+}
+
+/* Hand-lettered Headings */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-doodle-tw);
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 1rem;
   color: var(--crayon-dark);
+  letter-spacing: 0.02em;
 }
 
+.main-content > div > h2,
+.main-content > div > div > h2 {
+  text-shadow: 2px 2px 0px rgba(255, 224, 102, 0.65);
+}
+
+/* Global Table Doodle Polish */
+.main-content table {
+  border-radius: 10px;
+}
+
+.main-content tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+.main-content tbody tr:hover {
+  background-color: #fffbeb !important;
+}
+
+/* App Shell */
 .app-container {
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
+  padding-top: 6px;
+}
+
+/* Crayon Header Banner */
+.crayon-header {
+  position: relative;
+  padding: 18px 24px;
+  margin-bottom: 22px;
+  background-color: var(--crayon-paper);
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(255, 224, 102, 0.25) 0%, transparent 32%),
+    radial-gradient(circle at 86% 78%, rgba(47, 128, 237, 0.12) 0%, transparent 35%);
+  border: 3px solid var(--crayon-dark);
+  border-radius: var(--doodle-radius);
+  box-shadow: 6px 6px 0px rgba(44, 42, 41, 0.16);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+/* Washi Tape Decoration (紙膠帶) */
+.crayon-tape {
+  position: absolute;
+  width: 78px;
+  height: 22px;
+  background-color: rgba(255, 224, 102, 0.78);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.35) 0px,
+    rgba(255, 255, 255, 0.35) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  border: 1.5px dashed rgba(44, 42, 41, 0.35);
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.crayon-tape.pink {
+  background-color: rgba(255, 122, 162, 0.55);
+}
+
+.crayon-tape.blue {
+  background-color: rgba(47, 128, 237, 0.38);
+}
+
+.crayon-tape.green {
+  background-color: rgba(46, 204, 113, 0.42);
+}
+
+/* Brand Title Highlight */
+.crayon-brand-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+}
+
+.crayon-brand-title {
+  margin: 0;
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  font-weight: 700;
+  color: var(--crayon-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.crayon-brand-subtitle {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #6d655e;
+  letter-spacing: 0.06em;
+  padding-left: 4px;
 }
 
 /* Layout */
 .layout {
   display: flex;
-  gap: 20px;
-  min-height: calc(100vh - 40px);
+  gap: 22px;
+  min-height: calc(100vh - 150px);
+  align-items: flex-start;
 }
 
+/* Sketchbook Sidebar with Notebook Binder Holes */
 .sidebar {
-  width: 250px;
-  padding: 20px;
+  width: 256px;
+  flex-shrink: 0;
+  padding: 20px 18px 18px 28px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
+  position: relative;
+  background-color: #fffcf0;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 16px,
+      rgba(232, 74, 95, 0.38) 16px,
+      rgba(232, 74, 95, 0.38) 18px,
+      transparent 18px
+    );
+}
+
+.sidebar-holes {
+  position: absolute;
+  left: 4px;
+  top: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.sidebar-hole {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--crayon-bg);
+  border: 2px solid rgba(44, 42, 41, 0.45);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-section-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #70665c;
+  padding: 4px 10px;
+  margin-bottom: 2px;
+  border-bottom: 2px dashed rgba(44, 42, 41, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .main-content {
   flex: 1;
   min-width: 0;
-  padding: 20px;
+  padding: 24px;
+  position: relative;
+  background-color: var(--crayon-paper);
+  box-shadow: 6px 6px 0px rgba(44, 42, 41, 0.14);
 }
 
+/* Hand-Drawn Navigation Links with Rainbow Crayon Accents */
 .nav-link {
   text-decoration: none;
   color: var(--crayon-dark);
-  font-size: 1.3rem;
-  font-weight: bold;
-  padding: 10px 15px;
-  display: block;
+  font-size: 1.18rem;
+  font-weight: 700;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   border: 2px solid transparent;
-  border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
-  transition: all 0.2s;
+  border-radius: var(--doodle-radius-alt);
+  position: relative;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--nav-crayon-color, var(--crayon-blue));
+  border: 1.5px solid var(--crayon-dark);
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.nav-link:hover {
+  border-color: var(--crayon-dark);
+  background-color: #fff3b8;
+  transform: translateX(4px) rotate(-0.6deg);
+  box-shadow: 3px 3px 0px rgba(44, 42, 41, 0.22);
+}
+
+.nav-link:hover::before {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.nav-link.active {
   border-color: var(--crayon-dark);
   background-color: var(--crayon-yellow);
+  background-image: repeating-linear-gradient(
+    -35deg,
+    rgba(255, 255, 255, 0.28) 0px,
+    rgba(255, 255, 255, 0.28) 5px,
+    transparent 5px,
+    transparent 11px
+  );
+  box-shadow: 4px 4px 0px var(--crayon-dark);
+  transform: translateX(4px) rotate(-0.8deg);
+}
+
+.nav-link.active::before {
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+.nav-link:focus-visible {
+  outline: 3px dashed var(--crayon-blue);
+  outline-offset: 2px;
+}
+
+/* Sticky Note User Badge */
+.crayon-sticky-user {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #5b2c91;
+  border: 2.5px dashed var(--crayon-purple);
+  padding: 6px 14px;
+  border-radius: var(--doodle-radius);
+  background-color: #f5ecff;
+  box-shadow: 3px 3px 0px rgba(142, 84, 233, 0.22);
+  text-align: center;
+  transform: rotate(-0.8deg);
+}
+
+.crayon-sticky-time {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--crayon-orange);
+  padding: 4px 12px;
+  border-radius: var(--doodle-radius-alt);
+  text-align: center;
+  border: 2px dashed #b94f09;
+  box-shadow: 2px 2px 0px rgba(44, 42, 41, 0.18);
+  transform: rotate(0.6deg);
+}
+
+/* Desk Tear-Off Calendar Widget */
+.crayon-desk-calendar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(2.5deg);
+  background-color: #fffef9;
+  border: 2.5px solid var(--crayon-dark);
+  border-radius: 10px 12px 10px 12px;
+  box-shadow: 4px 4px 0px var(--crayon-dark);
+  width: 124px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.crayon-desk-calendar:hover {
+  transform: rotate(0deg) translateY(-3px) scale(1.04);
+  box-shadow: 6px 7px 0px var(--crayon-dark);
+}
+
+/* Decorative Mini Crayon Box Footer in Sidebar */
+.crayon-palette-bar {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(44, 42, 41, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Login Page Sketchbook Canvas */
+.crayon-login-stage {
+  min-height: calc(100vh - 60px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.crayon-login-card {
+  position: relative;
+  padding: 42px 36px 36px;
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--crayon-paper);
+  background-image:
+    radial-gradient(circle at 90% 10%, rgba(255, 224, 102, 0.3) 0%, transparent 38%),
+    radial-gradient(circle at 8% 92%, rgba(255, 122, 162, 0.18) 0%, transparent 36%);
+  box-shadow: 8px 8px 0px rgba(44, 42, 41, 0.22);
+  text-align: center;
+}
+
+/* Scroll-to-Top Hand-Drawn Button */
+.crayon-scroll-top {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  width: 56px;
+  height: 56px;
+  border-radius: 53% 47% 48% 52% / 48% 54% 46% 52%;
+  background-color: var(--crayon-yellow);
+  color: var(--crayon-dark);
+  border: 3px solid var(--crayon-dark);
+  box-shadow: 4px 4px 0px var(--crayon-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 999;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  padding: 0;
+}
+
+.crayon-scroll-top:hover {
+  transform: translateY(-4px) rotate(-6deg) scale(1.06);
+  box-shadow: 6px 6px 0px var(--crayon-dark);
+  background-color: var(--crayon-orange);
+  color: #ffffff;
+}
+
+.crayon-scroll-top:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px var(--crayon-dark);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 920px) {
+  body {
+    padding: 14px 12px 24px;
+  }
+
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 16px 16px 16px 26px;
+  }
+
+  .sidebar nav {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px !important;
+  }
+
+  .main-content {
+    width: 100%;
+    padding: 16px;
+  }
+}
+
+/* Respect Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
