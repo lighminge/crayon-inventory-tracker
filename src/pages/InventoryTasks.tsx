@@ -227,6 +227,12 @@ export default function InventoryTasks() {
         }
       }
 
+      // 卡片上方「花費天數」印章數值：全部完成時顯示最終花費天數；尚未全部完成時顯示自開始日至今日為止的累計花費天數
+      const stampDaysSpent =
+        completionRate === 100 && totalDaysSpent !== null
+          ? totalDaysSpent
+          : calculateBusinessDays(task.startDate, Date.now(), holidays);
+
       return {
         ...task,
         openedItemsCount,
@@ -238,6 +244,7 @@ export default function InventoryTasks() {
         mappedTickets,
         assigneeList,
         totalDaysSpent,
+        stampDaysSpent,
         completedDate
       };
     });
@@ -385,10 +392,10 @@ export default function InventoryTasks() {
                   <div style={{
                     fontSize: '1.22rem',
                     fontWeight: '900',
-                    color: task.totalDaysSpent !== null ? 'var(--crayon-red)' : '#777',
+                    color: 'var(--crayon-red)',
                     lineHeight: 1.2
                   }}>
-                    {task.totalDaysSpent !== null ? `${task.totalDaysSpent} 天` : '尚未完成'}
+                    {task.stampDaysSpent} 天
                   </div>
                 </div>
 
