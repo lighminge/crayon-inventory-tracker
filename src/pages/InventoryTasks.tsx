@@ -348,7 +348,7 @@ export default function InventoryTasks() {
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '32px 24px', marginTop: '12px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '36px 24px', marginTop: '14px' }}>
         {paginatedTasks.map((task, index) => {
           const currentTab = activeTab[task.id] || 'info';
           const currentPage = statusPage[task.id] || 1;
@@ -360,43 +360,76 @@ export default function InventoryTasks() {
               backgroundColor: task.isExpired ? '#f5f5f5' : 'white',
               position: 'relative'
             }}>
-              {/* 右上方狀態印章（回復原樣） */}
+              {/* 右上方印章群組：左方為花費天數印章，右方為完成狀態與到期印章（彼此留白不重疊） */}
               <div style={{
                 position: 'absolute', top: '-20px', right: '-15px',
-                display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '5px', zIndex: 2,
+                display: 'flex', alignItems: 'flex-start', gap: '12px', zIndex: 2,
                 pointerEvents: 'none'
               }}>
-                <div style={{ 
-                  backgroundColor: task.completionRate === 100 ? 'var(--crayon-green)' : (task.isExpired ? 'var(--crayon-red)' : (Date.now() < task.startDate ? '#9e9e9e' : 'var(--crayon-orange)')), 
-                  color: 'white', padding: '10px 20px',
-                  borderRadius: '10px', transform: 'rotate(3deg)', fontSize: '1.4rem',
-                  fontWeight: '900', border: '3px solid var(--crayon-dark)',
-                  boxShadow: '4px 4px 0px rgba(0,0,0,0.2)', textShadow: '1px 1px 2px rgba(0,0,0,0.3)'
+                {/* 花費天數印章（置於完成狀態印章左方） */}
+                <div style={{
+                  backgroundColor: '#fff9c4',
+                  color: 'var(--crayon-dark)',
+                  padding: '6px 12px',
+                  borderRadius: '10px',
+                  transform: 'rotate(-2deg)',
+                  border: '3px solid var(--crayon-dark)',
+                  boxShadow: '4px 4px 0px rgba(0,0,0,0.2)',
+                  textAlign: 'center',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0
                 }}>
-                  {task.completionRate === 100 ? '已完成' : (task.isExpired ? '未完成' : (Date.now() < task.startDate ? '未開始' : '進行中'))}
+                  <div style={{ fontSize: '0.76rem', fontWeight: '800', color: '#5d4037', lineHeight: 1.15 }}>
+                    ⏱️ 花費天數
+                  </div>
+                  <div style={{
+                    fontSize: '1.22rem',
+                    fontWeight: '900',
+                    color: task.totalDaysSpent !== null ? 'var(--crayon-red)' : '#777',
+                    lineHeight: 1.2
+                  }}>
+                    {task.totalDaysSpent !== null ? `${task.totalDaysSpent} 天` : '尚未完成'}
+                  </div>
                 </div>
-                <div style={{ 
-                  backgroundColor: task.isExpired ? '#ffebee' : '#e8f5e9', 
-                  color: task.isExpired ? 'var(--crayon-red)' : 'var(--crayon-green)', 
-                  padding: '5px 15px',
-                  borderRadius: '10px', fontSize: '1.2rem',
-                  fontWeight: '900', border: '3px solid var(--crayon-dark)'
+
+                {/* 完成狀態與到期狀態印章 */}
+                <div style={{
+                  display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '5px', flexShrink: 0
                 }}>
-                  {task.isExpired ? '已到期' : '未到期'}
+                  <div style={{ 
+                    backgroundColor: task.completionRate === 100 ? 'var(--crayon-green)' : (task.isExpired ? 'var(--crayon-red)' : (Date.now() < task.startDate ? '#9e9e9e' : 'var(--crayon-orange)')), 
+                    color: 'white', padding: '10px 20px',
+                    borderRadius: '10px', transform: 'rotate(3deg)', fontSize: '1.4rem',
+                    fontWeight: '900', border: '3px solid var(--crayon-dark)',
+                    boxShadow: '4px 4px 0px rgba(0,0,0,0.2)', textShadow: '1px 1px 2px rgba(0,0,0,0.3)',
+                    whiteSpace: 'nowrap'
+                  }}>
+                    {task.completionRate === 100 ? '已完成' : (task.isExpired ? '未完成' : (Date.now() < task.startDate ? '未開始' : '進行中'))}
+                  </div>
+                  <div style={{ 
+                    backgroundColor: task.isExpired ? '#ffebee' : '#e8f5e9', 
+                    color: task.isExpired ? 'var(--crayon-red)' : 'var(--crayon-green)', 
+                    padding: '5px 15px',
+                    borderRadius: '10px', fontSize: '1.2rem',
+                    fontWeight: '900', border: '3px solid var(--crayon-dark)',
+                    whiteSpace: 'nowrap'
+                  }}>
+                    {task.isExpired ? '已到期' : '未到期'}
+                  </div>
                 </div>
               </div>
               
-              {/* 避開右上方狀態印章區域並支援多行完整顯示之標題 */}
+              {/* 避開右上方印章區域並支援多行完整顯示之標題 */}
               <div style={{
                 margin: '0 0 14px 0',
-                paddingRight: '116px',
+                paddingRight: '118px',
                 paddingBottom: '10px',
-                minHeight: '86px',
+                minHeight: '92px',
                 borderBottom: '2px solid var(--crayon-dark)',
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'center',
-                gap: '6px'
+                justifyContent: 'flex-start',
+                gap: '10px'
               }}>
                 <div>
                   <span style={{
