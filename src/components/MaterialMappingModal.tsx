@@ -251,7 +251,7 @@ export default function MaterialMappingModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
       style={{
         position: 'fixed',
@@ -263,7 +263,7 @@ export default function MaterialMappingModal({
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        zIndex: 10000,
+        zIndex: 15000,
         padding: '16px'
       }}
     >
@@ -659,6 +659,7 @@ export default function MaterialMappingModal({
           </div>,
           document.body
         )}
-    </div>
+    </div>,
+    document.body
   );
 }
