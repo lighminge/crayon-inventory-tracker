@@ -15,6 +15,7 @@ import Materials from './pages/Materials';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import SystemManagement from './pages/SystemManagement';
 import CalendarManagement from './pages/CalendarManagement';
+import ThreeCelebrationBurst from './components/ThreeCelebrationBurst';
 import type { ModulePermissions } from './types';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -61,6 +62,7 @@ const ModuleRouteGuard = ({
 function App() {
   return (
     <AuthProvider>
+      <ThreeCelebrationBurst />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />

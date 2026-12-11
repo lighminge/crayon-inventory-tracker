@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { InventoryTicket, MaterialItem, TicketItemMaterialMapping } from '../types';
 import { updateTicket } from '../services/api';
+import { triggerCrayonCelebration } from './ThreeCelebrationBurst';
 
 interface MaterialMappingModalProps {
   ticket: InventoryTicket;
@@ -241,6 +242,7 @@ export default function MaterialMappingModal({
         }
       }
       await updateTicket(ticket.id, { itemMaterials: payload });
+      triggerCrayonCelebration('normal');
       onSaved();
       onClose();
     } catch (err) {

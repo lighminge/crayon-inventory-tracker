@@ -118,7 +118,15 @@ body::before {
   border-radius: var(--doodle-radius);
   background-color: var(--crayon-paper);
   box-shadow: var(--doodle-shadow);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  opacity: 1;
+  translate: none;
+  scale: none;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.32s ease-out,
+    translate 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .doodle-border:hover {
@@ -285,7 +293,9 @@ h1, h2, h3, h4, h5, h6 {
 .main-content > div > h2,
 .main-content > div > div > h2,
 .sketchbook-page-inner > div > h2,
-.sketchbook-page-inner > div > div > h2 {
+.sketchbook-page-inner > div > div > h2,
+.sketchbook-page-transition > div > h2,
+.sketchbook-page-transition > div > div > h2 {
   display: inline-block;
   padding: 2px 10px 4px;
   background-image: linear-gradient(
@@ -843,6 +853,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .crayon-login-card {
   position: relative;
+  z-index: 2;
   padding: 42px 36px 36px;
   width: 100%;
   max-width: 440px;
@@ -852,6 +863,59 @@ h1, h2, h3, h4, h5, h6 {
     radial-gradient(circle at 8% 92%, rgba(255, 122, 162, 0.18) 0%, transparent 36%);
   box-shadow: 8px 8px 0px rgba(44, 42, 41, 0.22);
   text-align: center;
+}
+
+/* 3D 動畫背景開關按鈕 */
+.crayon-3d-toggle {
+  font-family: var(--font-doodle-tw);
+  font-size: 0.96rem;
+  font-weight: 800;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2.5px solid var(--crayon-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0px var(--crayon-dark);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+.crayon-3d-toggle.is-on {
+  background-color: #fff3b0;
+  color: var(--crayon-dark);
+}
+
+.crayon-3d-toggle.is-off {
+  background-color: #f3efe8;
+  color: #5b554e;
+}
+
+.crayon-3d-toggle:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 5px 0px var(--crayon-dark);
+}
+
+.crayon-3d-toggle:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--crayon-dark);
+}
+
+.crayon-3d-toggle:focus-visible {
+  outline: 3px dashed var(--crayon-orange);
+  outline-offset: 2px;
+}
+
+.crayon-3d-toggle-floating {
+  position: fixed;
+  top: 20px;
+  right: 22px;
+  z-index: 20;
 }
 
 /* Scroll-to-Top Hand-Drawn Button */
@@ -927,14 +991,91 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Respect Reduced Motion Preference */
+/* ==========================================
+   全站手帳翻頁轉場 & 卡片進場微互動動畫
+   ========================================== */
+@keyframes sketchbookPageTurnIn {
+  from {
+    opacity: 0;
+    translate: 16px 8px;
+    scale: 0.992;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes sketchbookFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sketchbook-page-transition {
+  animation: sketchbookFadeIn 0.18s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketchbook-page-transition {
+    animation: sketchbookPageTurnIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* 卡片與登入卡進場起始態（Top-level @starting-style） */
+.sketchbook-paper .doodle-border {
+  --entry-translate-y: 12px;
+  --entry-scale: 0.988;
+}
+
+.crayon-login-card {
+  --entry-translate-y: 20px;
+  --entry-scale: 0.96;
+}
+
+@starting-style {
+  .sketchbook-paper .doodle-border {
+    opacity: 0;
+    translate: 0 var(--entry-translate-y);
+    scale: var(--entry-scale);
+  }
+
+  .crayon-login-card {
+    opacity: 0;
+    translate: 0 var(--entry-translate-y);
+    scale: var(--entry-scale);
+  }
+}
+
+/* Respect Reduced Motion Preference (Targeted per-component, preserving non-motion color/focus feedback) */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .sketchbook-page-transition {
+    animation: sketchbookFadeIn 0.16s ease-out;
+  }
+
+  .sketchbook-paper .doodle-border,
+  .crayon-login-card {
+    --entry-translate-y: 0px;
+    --entry-scale: 1;
+    transition: box-shadow 0.16s ease, opacity 0.16s ease-out;
+  }
+
+  .crayon-stick {
+    transition: filter 0.15s ease, translate 0.15s ease;
+  }
+
+  .doodle-button,
+  .crayon-3d-toggle,
+  .crayon-desk-calendar,
+  .crayon-scroll-top {
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
 }

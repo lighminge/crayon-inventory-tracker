@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { getTickets, addTicket, deleteTicket, updateTicket, getPersonnel } from '../services/api';
 import type { InventoryTicket, Personnel } from '../types';
 import CrayonDatePicker from '../components/CrayonDatePicker';
+import { triggerCrayonCelebration } from '../components/ThreeCelebrationBurst';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, ComposedChart, LabelList } from 'recharts';
 import { sanitizeSpreadsheetRow } from '../utils/security';
 
@@ -142,6 +143,7 @@ export default function AdditionalTickets() {
           itemCount: count,
         };
         await addTicket(ticket);
+        triggerCrayonCelebration('normal');
       }
       setIsModalOpen(false);
       setTargetPerson(null);

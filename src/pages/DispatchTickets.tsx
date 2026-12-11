@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getPersonnel, addTicket, getWorkflows, getTickets, getTasks } from '../services/api';
 import type { Personnel, Workflow, InventoryTicket, InventoryTask } from '../types';
 import CrayonDatePicker from '../components/CrayonDatePicker';
+import { triggerCrayonCelebration } from '../components/ThreeCelebrationBurst';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function DispatchTickets() {
@@ -191,6 +192,7 @@ export default function DispatchTickets() {
       }
       
       setSuccessMessage(`成功派送 ${idsToCreate.length} 筆盤點單給 ${targetPerson.name}！`);
+      triggerCrayonCelebration(idsToCreate.length > 1 ? 'big' : 'normal');
       setTargetPerson(null);
       loadData(); // Refresh tickets to update unfinished counts
     } catch (err: any) {

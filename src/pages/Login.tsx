@@ -3,11 +3,28 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getSystemUsers, addSystemUser, updateSystemUser } from '../services/api';
 import { hashPassword, verifyPassword } from '../utils/security';
+import ThreeCrayonBackdrop from '../components/ThreeCrayonBackdrop';
+import { triggerCrayonCelebration } from '../components/ThreeCelebrationBurst';
 import type { SystemUser } from '../types';
 
 const LOCKOUT_STORAGE_KEY = 'crayon_login_lockout_v1';
+const THREE_BG_STORAGE_KEY = 'crayon_3d_enabled_v1';
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 60 * 1000; // 60 秒鎖定
+
+function getInitial3DEnabled(): boolean {
+  try {
+    const saved = localStorage.getItem(THREE_BG_STORAGE_KEY);
+    if (saved === 'true') return true;
+    if (saved === 'false') return false;
+  } catch {
+    // ignore storage errors
+  }
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  return true;
+}
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -17,8 +34,21 @@ export default function Login() {
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockoutUntil, setLockoutUntil] = useState<number>(0);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
+  const [login3dEnabled, setLogin3dEnabled] = useState<boolean>(getInitial3DEnabled);
   const { login, currentUser } = useAuth();
   const navigate = useNavigate();
+
+  const toggleLogin3D = () => {
+    setLogin3dEnabled(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem(THREE_BG_STORAGE_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (currentUser) {
@@ -134,6 +164,7 @@ export default function Login() {
 
         const { password: _removed, ...safeUser } = candidate;
         await login(safeUser as SystemUser);
+        triggerCrayonCelebration('normal');
         navigate('/');
       } else {
         const nextFailed = failedAttempts + 1;
@@ -164,6 +195,19 @@ export default function Login() {
 
   return (
     <div className="crayon-login-stage">
+      {/* Three.js 3D 蠟筆與星星互動舞台背景 */}
+      <ThreeCrayonBackdrop mode="login" enabled={login3dEnabled} accentColor="#f58634" />
+
+      {/* 右上角 3D 動畫開關按鈕 */}
+      <button
+        type="button"
+        className={`crayon-3d-toggle crayon-3d-toggle-floating ${login3dEnabled ? 'is-on' : 'is-off'}`}
+        onClick={toggleLogin3D}
+        title={login3dEnabled ? '暫停 3D 蠟筆背景動畫' : '開啟 3D 蠟筆背景動畫'}
+      >
+        {login3dEnabled ? '✨ 3D動畫：開' : '⏸️ 3D動畫：關'}
+      </button>
+
       {/* Decorative Hand-Drawn Background Doodles */}
       <svg
         aria-hidden="true"

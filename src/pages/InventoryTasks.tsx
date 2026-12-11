@@ -6,6 +6,7 @@ import {
 } from 'recharts';
 import type { InventoryTask, InventoryTicket, Personnel, HolidaySetting } from '../types';
 import CrayonDatePicker from '../components/CrayonDatePicker';
+import { triggerCrayonCelebration } from '../components/ThreeCelebrationBurst';
 import { getTasks, addTask, updateTask, deleteTask, getTickets, getPersonnel, getHolidays } from '../services/api';
 import { calculateBusinessDays } from '../utils/dateUtils';
 import { useAuth } from '../contexts/AuthContext';
@@ -137,6 +138,7 @@ export default function InventoryTasks() {
         await updateTask(editingTask.id, finalData);
       } else {
         await addTask(finalData);
+        triggerCrayonCelebration('normal');
       }
       setIsFormOpen(false);
       loadData();

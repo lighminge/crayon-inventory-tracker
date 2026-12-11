@@ -4,8 +4,25 @@ import type { CSSProperties } from 'react';
 import { getTaiwanDateInfo } from '../utils/taiwanFestivals';
 import type { TaiwanDateInfo } from '../utils/taiwanFestivals';
 import FloatingCalculator from './FloatingCalculator';
+import ThreeCrayonBackdrop from './ThreeCrayonBackdrop';
 import { useAuth } from '../contexts/AuthContext';
 import type { ModulePermissions } from '../types';
+
+const THREE_BG_STORAGE_KEY = 'crayon_3d_enabled_v1';
+
+function getInitial3DEnabled(): boolean {
+  try {
+    const saved = localStorage.getItem(THREE_BG_STORAGE_KEY);
+    if (saved === 'true') return true;
+    if (saved === 'false') return false;
+  } catch {
+    // ignore storage errors
+  }
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  return true;
+}
 
 interface NavCrayonItem {
   to: string;
@@ -39,6 +56,19 @@ export default function Layout() {
   const { hasPermission, logout, currentUser } = useAuth();
   const [dateInfo, setDateInfo] = useState<TaiwanDateInfo | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [threeEnabled, setThreeEnabled] = useState<boolean>(getInitial3DEnabled);
+
+  const toggleThreeBackground = () => {
+    setThreeEnabled(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem(THREE_BG_STORAGE_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const info = getTaiwanDateInfo(new Date());
@@ -61,7 +91,13 @@ export default function Layout() {
     NAV_CRAYONS[0];
 
   return (
-    <div className="app-container">
+    <>
+      <ThreeCrayonBackdrop
+        mode="ambient"
+        enabled={threeEnabled}
+        accentColor={activeCrayon.bodyColor}
+      />
+      <div className="app-container">
       <header className="crayon-header">
         {/* Decorative Washi Tape Strips */}
         <span
@@ -159,6 +195,14 @@ export default function Layout() {
                   </div>
                 )}
               </div>
+              <button
+                type="button"
+                className={`crayon-3d-toggle ${threeEnabled ? 'is-on' : 'is-off'}`}
+                onClick={toggleThreeBackground}
+                title={threeEnabled ? '暫停 3D 蠟筆背景動畫' : '開啟 3D 蠟筆背景動畫'}
+              >
+                {threeEnabled ? '✨ 3D動畫：開' : '⏸️ 3D動畫：關'}
+              </button>
               <button
                 className="doodle-button danger"
                 style={{ padding: '8px 20px', fontSize: '1.08rem', fontWeight: 'bold' }}
@@ -374,7 +418,9 @@ export default function Layout() {
           </div>
 
           <div className="sketchbook-page-inner">
-            <Outlet />
+            <div key={location.pathname} className="sketchbook-page-transition">
+              <Outlet />
+            </div>
           </div>
         </main>
       </div>
@@ -408,6 +454,7 @@ export default function Layout() {
           </svg>
         </button>
       )}
-    </div>
+      </div>
+    </>
   );
 }
