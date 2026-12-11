@@ -184,8 +184,10 @@ export default function RecountPanel({ ticket, onUpdate, canEdit, personnel }: P
               {Array.from({ length: itemCount }).map((_, idx) => {
                 const itemNum = idx + 1;
                 const key = String(itemNum);
+                const paddedKey = String(itemNum).padStart(3, '0');
                 const isChecked = recountItems[key] !== undefined;
                 const itemDate = recountItems[key] || '';
+                const mappedMat = ticket.itemMaterials?.[key] || ticket.itemMaterials?.[paddedKey];
 
                 return (
                   <div key={itemNum} style={{ 
@@ -193,7 +195,7 @@ export default function RecountPanel({ ticket, onUpdate, canEdit, personnel }: P
                     padding: '10px', borderRadius: '8px', 
                     backgroundColor: isChecked ? '#e8f5e9' : '#fff',
                     border: `2px solid ${isChecked ? 'var(--crayon-green)' : '#ccc'}`,
-                    width: '180px'
+                    width: mappedMat ? '230px' : '185px'
                   }}>
                     <label style={{ display: 'flex', alignItems: 'center', cursor: canEdit ? 'pointer' : 'default', fontWeight: 'bold', color: isChecked ? 'var(--crayon-dark)' : '#666' }}>
                       <input 
@@ -205,6 +207,60 @@ export default function RecountPanel({ ticket, onUpdate, canEdit, personnel }: P
                       />
                       項目 #{itemNum}
                     </label>
+                    {mappedMat && (mappedMat.materialCode || mappedMat.partName) && (
+                      <div style={{
+                        backgroundColor: '#f8fafc',
+                        border: '1.5px dashed #94a3b8',
+                        borderRadius: '8px',
+                        padding: '6px 8px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px'
+                      }}>
+                        {mappedMat.materialCode && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                            <span style={{
+                              display: 'inline-block',
+                              backgroundColor: '#ccfbf1',
+                              color: '#115e59',
+                              border: '1.5px solid #5eead4',
+                              padding: '1px 7px',
+                              borderRadius: '6px',
+                              fontWeight: 'bold',
+                              fontSize: '0.82rem',
+                              wordBreak: 'break-all'
+                            }}>
+                              📦 {mappedMat.materialCode}
+                            </span>
+                            {mappedMat.headType && (
+                              <span style={{
+                                display: 'inline-block',
+                                backgroundColor: '#f3e8ff',
+                                color: '#7e22ce',
+                                border: '1px solid #d8b4fe',
+                                padding: '1px 6px',
+                                borderRadius: '6px',
+                                fontWeight: 'bold',
+                                fontSize: '0.76rem'
+                              }}>
+                                {mappedMat.headType}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {mappedMat.partName && (
+                          <div style={{
+                            fontSize: '0.84rem',
+                            fontWeight: 'bold',
+                            color: '#3730a3',
+                            lineHeight: 1.35,
+                            wordBreak: 'break-word'
+                          }}>
+                            {mappedMat.partName}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {isChecked && (
                       <div style={{ width: '100%' }}>
                         <CrayonDatePicker 

@@ -782,9 +782,13 @@ export default function MaterialsPage() {
                             </span>
                           )}
                         </td>
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                           <span
                             style={{
+                              display: 'inline-block',
+                              lineHeight: 1.4,
+                              wordBreak: 'break-word',
+                              maxWidth: '100%',
                               fontSize: '1.05rem',
                               fontWeight: 'bold',
                               backgroundColor: '#ccfbf1',
@@ -798,10 +802,14 @@ export default function MaterialsPage() {
                             {mat.name}
                           </span>
                         </td>
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                           {mat.partName ? (
                             <span
                               style={{
+                                display: 'inline-block',
+                                lineHeight: 1.45,
+                                wordBreak: 'break-word',
+                                maxWidth: '100%',
                                 fontSize: '1rem',
                                 fontWeight: 'bold',
                                 backgroundColor: '#eef2ff',
@@ -817,10 +825,14 @@ export default function MaterialsPage() {
                             <span style={{ color: '#888' }}>-</span>
                           )}
                         </td>
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                           {mat.headType ? (
                             <span
                               style={{
+                                display: 'inline-block',
+                                lineHeight: 1.45,
+                                wordBreak: 'break-word',
+                                maxWidth: '100%',
                                 backgroundColor: htStyle.bg,
                                 color: htStyle.color,
                                 border: `2px solid ${htStyle.border}`,
@@ -1185,9 +1197,13 @@ export default function MaterialsPage() {
                             </span>
                           )}
                         </td>
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                           <span
                             style={{
+                              display: 'inline-block',
+                              lineHeight: 1.4,
+                              wordBreak: 'break-word',
+                              maxWidth: '100%',
                               fontSize: '1.05rem',
                               fontWeight: 'bold',
                               backgroundColor: '#ccfbf1',
@@ -1200,10 +1216,14 @@ export default function MaterialsPage() {
                             {log.materialName}
                           </span>
                         </td>
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                           {mat?.partName ? (
                             <span
                               style={{
+                                display: 'inline-block',
+                                lineHeight: 1.45,
+                                wordBreak: 'break-word',
+                                maxWidth: '100%',
                                 fontSize: '1rem',
                                 fontWeight: 'bold',
                                 backgroundColor: '#eef2ff',
@@ -1219,10 +1239,14 @@ export default function MaterialsPage() {
                             <span style={{ color: '#888' }}>-</span>
                           )}
                         </td>
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                           {mat?.headType ? (
                             <span
                               style={{
+                                display: 'inline-block',
+                                lineHeight: 1.45,
+                                wordBreak: 'break-word',
+                                maxWidth: '100%',
                                 backgroundColor: htStyle.bg,
                                 color: htStyle.color,
                                 border: `2px solid ${htStyle.border}`,

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getTickets, getAllItemDetails, deleteItemDetail, saveItemDetail, getMaterials } from '../services/api';
 import type { InventoryTicket, InventoryItemDetail, MaterialItem } from '../types';
 import CrayonDatePicker from '../components/CrayonDatePicker';
+import MaterialMappingModal from '../components/MaterialMappingModal';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function ItemDetails() {
@@ -54,6 +55,7 @@ export default function ItemDetails() {
   // Custom Modals
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [duplicateConfirm, setDuplicateConfirm] = useState<Partial<InventoryItemDetail> | null>(null);
+  const [mappingTicketId, setMappingTicketId] = useState<string | null>(null);
 
   // Pagination & Sort state
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -172,8 +174,13 @@ export default function ItemDetails() {
 
   const getExistingMaterialCodeForSeq = (seq: string) => {
     const found = baseDetails.find(d => d.itemSeq === seq && d.materialCode && d.materialCode.trim());
-    return found?.materialCode || '';
+    if (found?.materialCode) return found.materialCode;
+    const numKey = String(parseInt(seq, 10));
+    const mapped = currentTicket?.itemMaterials?.[numKey] || currentTicket?.itemMaterials?.[seq];
+    return mapped?.materialCode || '';
   };
+
+  const activeMappingTicket = mappingTicketId ? tickets.find(t => t.id === mappingTicketId) || null : null;
 
   const handleDelete = async (id: string) => {
     try {
@@ -441,9 +448,20 @@ export default function ItemDetails() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
           <h2 style={{ margin: 0, fontFamily: 'Caveat, cursive', fontSize: '2.5rem', color: 'var(--crayon-blue)' }}>📋 單號 {selectedTicketId} - 項目明細</h2>
-          <button className="doodle-button" onClick={() => { setViewMode('list'); setSelectedTicketId(null); loadData(); }}>
-            🔙 返回清單
-          </button>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            {selectedTicketId && (
+              <button
+                className="doodle-button"
+                style={{ backgroundColor: 'var(--crayon-teal)', color: 'white' }}
+                onClick={() => setMappingTicketId(selectedTicketId)}
+              >
+                🔗 物料對應
+              </button>
+            )}
+            <button className="doodle-button" onClick={() => { setViewMode('list'); setSelectedTicketId(null); loadData(); }}>
+              🔙 返回清單
+            </button>
+          </div>
         </div>
         
         {baseDetails.length === 0 && !isAddingNew ? (
@@ -1090,6 +1108,16 @@ export default function ItemDetails() {
             </div>
           </div>
         )}
+
+        {activeMappingTicket && (
+          <MaterialMappingModal
+            ticket={activeMappingTicket}
+            materials={materialList}
+            canEdit={canEdit}
+            onClose={() => setMappingTicketId(null)}
+            onSaved={loadData}
+          />
+        )}
       </div>
     );
   }
@@ -1201,7 +1229,7 @@ export default function ItemDetails() {
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
           <thead>
             <tr style={{ backgroundColor: 'var(--crayon-dark)', color: 'white' }}>
-              <th style={{ padding: '10px', border: '1px solid var(--crayon-dark)', width: '100px' }}>功能</th>
+              <th style={{ padding: '10px', border: '1px solid var(--crayon-dark)', width: '210px', textAlign: 'center' }}>功能</th>
               <th style={{ padding: '10px', border: '1px solid var(--crayon-dark)', width: '60px' }}>序號</th>
               <th style={{ padding: '10px', border: '1px solid var(--crayon-dark)' }}>盤點單號</th>
               <th style={{ padding: '10px', border: '1px solid var(--crayon-dark)' }}>盤點單狀態</th>
@@ -1214,6 +1242,9 @@ export default function ItemDetails() {
               const seqNum = (currentPage - 1) * itemsPerPage + index + 1;
               const uniqueItemsImported = new Set(details.filter(d => d.ticketId === t.id).map(d => d.itemSeq)).size;
               const totalItems = t.itemCount || 0;
+              const mappedCount = Object.values(t.itemMaterials || {}).filter(
+                m => m && ((m.materialCode || '').trim() || (m.partName || '').trim())
+              ).length;
               const isComplete = !!t.closeDate;
               const isAllImported = totalItems > 0 && uniqueItemsImported >= totalItems;
               
@@ -1226,10 +1257,25 @@ export default function ItemDetails() {
               return (
                 <tr key={t.id} style={{ borderBottom: '1px dashed var(--crayon-dark)', backgroundColor: rowBgColor }}>
                   <td style={{ padding: '10px', borderLeft: '1px solid var(--crayon-dark)', borderRight: '1px solid var(--crayon-dark)', textAlign: 'center' }}>
-                    <button className="doodle-button" style={{ padding: '5px 10px', minHeight: 'auto', fontSize: '0.85rem' }} onClick={() => {
-                      setSelectedTicketId(t.id);
-                      setViewMode('detail');
-                    }}>項目明細</button>
+                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                      <button className="doodle-button" style={{ padding: '5px 10px', minHeight: 'auto', fontSize: '0.85rem' }} onClick={() => {
+                        setSelectedTicketId(t.id);
+                        setViewMode('detail');
+                      }}>項目明細</button>
+                      <button
+                        className="doodle-button"
+                        style={{
+                          padding: '5px 10px',
+                          minHeight: 'auto',
+                          fontSize: '0.85rem',
+                          backgroundColor: mappedCount > 0 ? 'var(--crayon-teal)' : 'var(--crayon-orange)',
+                          color: 'white'
+                        }}
+                        onClick={() => setMappingTicketId(t.id)}
+                      >
+                        🔗 物料對應{mappedCount > 0 ? ` (${mappedCount}${totalItems > 0 ? `/${totalItems}` : ''})` : ''}
+                      </button>
+                    </div>
                   </td>
                   <td style={{ padding: '10px', borderRight: '1px solid var(--crayon-dark)' }}>
                     <span style={{ display: 'inline-block', backgroundColor: 'white', border: '1px dashed var(--crayon-dark)', padding: '2px 8px', borderRadius: '10px', color: 'var(--crayon-dark)', fontWeight: 'bold' }}>
@@ -1267,6 +1313,16 @@ export default function ItemDetails() {
           </div>
         )}
       </div>
+
+      {activeMappingTicket && (
+        <MaterialMappingModal
+          ticket={activeMappingTicket}
+          materials={materialList}
+          canEdit={canEdit}
+          onClose={() => setMappingTicketId(null)}
+          onSaved={loadData}
+        />
+      )}
     </div>
   );
 }

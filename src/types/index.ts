@@ -40,6 +40,13 @@ export interface StageNoteTemplate {
   createdAt: number;
 }
 
+export interface TicketItemMaterialMapping {
+  materialCode: string; // 物料品號
+  partName: string; // 物料品名
+  headType?: string; // 頭型
+  category?: string; // 分類
+}
+
 export interface InventoryTicket {
   id: string; // Firestore document ID (can be the custom manual ID like '260701')
   title: string; // We can use this as description/notes or just the ID again
@@ -54,6 +61,7 @@ export interface InventoryTicket {
   managerName?: string;
   totalProcessingDays: number | null;
   itemCount?: number; // 盤點項目數量
+  itemMaterials?: Record<string, TicketItemMaterialMapping>; // 項目編號 ("1", "2", ...) 對應之物料品號與品名
   hasRecount?: boolean;
   recountItems?: Record<string, string>;
   defaultRecountDate?: string;
