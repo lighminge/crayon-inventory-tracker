@@ -484,6 +484,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* 蠟筆盒內凹槽（右側開口讓蠟筆可以抽出） */
 .crayon-box-tray {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -502,6 +503,70 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 12px 0 0 12px;
   box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.32);
   overflow: visible;
+}
+
+/* Three.js 3D 蠟筆盒舞台覆蓋層（右側延伸容納 3D 蠟筆抽出與火花） */
+.three-crayon-sidebar-host {
+  position: absolute;
+  top: -18px;
+  bottom: -18px;
+  left: -12px;
+  right: -62px;
+  pointer-events: none;
+  z-index: 2;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px auto 700px;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-stick {
+  z-index: 4;
+  filter: none;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-stick:hover {
+  translate: 16px 0px;
+  rotate: -0.45deg;
+  scale: 1.015;
+  filter: none;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-stick.active {
+  translate: 34px 0px;
+  rotate: -1deg;
+  scale: 1.035;
+  filter: none;
+  z-index: 15;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-tail,
+.sidebar.crayon-box.has-3d-sidebar .crayon-band,
+.sidebar.crayon-box.has-3d-sidebar .crayon-tip-svg {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-sleeve {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-stick.active .crayon-sleeve {
+  background: transparent;
+  box-shadow: none;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-label-content {
+  color: #1c1917;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.92),
+    0 -1px 0 rgba(255, 255, 255, 0.55),
+    0 0 8px rgba(255, 255, 255, 0.72);
+  padding: 0 10px;
+}
+
+.sidebar.crayon-box.has-3d-sidebar .crayon-stick.active::after {
+  display: none;
 }
 
 /* 每一支實體蠟筆按鈕 */
@@ -989,6 +1054,19 @@ h1, h2, h3, h4, h5, h6 {
     width: 100%;
     padding: 20px 16px 24px 32px;
   }
+}
+
+/* Hides content visually while keeping it accessible to screen readers */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }
 
 /* ==========================================

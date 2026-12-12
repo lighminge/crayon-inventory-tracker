@@ -1,10 +1,11 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import type { CSSProperties } from 'react';
 import { getTaiwanDateInfo } from '../utils/taiwanFestivals';
 import type { TaiwanDateInfo } from '../utils/taiwanFestivals';
 import FloatingCalculator from './FloatingCalculator';
 import ThreeCrayonBackdrop from './ThreeCrayonBackdrop';
+import ThreeCrayonSidebar from './ThreeCrayonSidebar';
 import { useAuth } from '../contexts/AuthContext';
 import type { ModulePermissions } from '../types';
 
@@ -57,6 +58,11 @@ export default function Layout() {
   const [dateInfo, setDateInfo] = useState<TaiwanDateInfo | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [threeEnabled, setThreeEnabled] = useState<boolean>(getInitial3DEnabled);
+  const [hoveredCrayonIdx, setHoveredCrayonIdx] = useState<number | null>(null);
+  const [sidebar3DReady, setSidebar3DReady] = useState(false);
+  const trayRef = useRef<HTMLElement | null>(null);
+  const crayonItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const handleSidebar3DReady = useCallback((ready: boolean) => setSidebar3DReady(ready), []);
 
   const toggleThreeBackground = () => {
     setThreeEnabled(prev => {
@@ -86,6 +92,9 @@ export default function Layout() {
   }, []);
 
   const visibleCrayons = NAV_CRAYONS.filter(item => hasPermission(item.permission, 'view'));
+  const activeCrayonIndex = visibleCrayons.findIndex(item =>
+    item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+  );
   const activeCrayon =
     NAV_CRAYONS.find(item => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to))) ||
     NAV_CRAYONS[0];
@@ -288,7 +297,10 @@ export default function Layout() {
 
       <div className="layout">
         {/* 左方蠟筆盒功能列 */}
-        <aside className="sidebar crayon-box" aria-label="功能蠟筆盒">
+        <aside
+          className={`sidebar crayon-box${sidebar3DReady ? ' has-3d-sidebar' : ''}`}
+          aria-label="功能蠟筆盒"
+        >
           {/* 蠟筆盒頂部經典盒蓋標籤 */}
           <div className="crayon-box-lid">
             <div className="crayon-box-badge">
@@ -297,13 +309,32 @@ export default function Layout() {
             <div className="crayon-box-wave" aria-hidden="true" />
           </div>
 
-          {/* 蠟筆盒內槽與每支不同顏色蠟筆 */}
-          <nav className="crayon-box-tray">
-            {visibleCrayons.map(item => (
+          {/* 蠟筆盒內槽與每支不同顏色蠟筆（搭配 Three.js 3D 彈簧抽出與滾動動畫） */}
+          <nav
+            ref={trayRef}
+            className="crayon-box-tray"
+            onMouseLeave={() => setHoveredCrayonIdx(null)}
+          >
+            <ThreeCrayonSidebar
+              items={visibleCrayons}
+              activeIndex={activeCrayonIndex}
+              hoveredIndex={hoveredCrayonIdx}
+              enabled={threeEnabled}
+              trayRef={trayRef}
+              itemRefs={crayonItemRefs}
+              onReadyChange={handleSidebar3DReady}
+            />
+            {visibleCrayons.map((item, idx) => (
               <NavLink
                 key={item.to}
+                ref={el => {
+                  crayonItemRefs.current[idx] = el;
+                }}
                 to={item.to}
                 end={item.end}
+                onMouseEnter={() => setHoveredCrayonIdx(idx)}
+                onFocus={() => setHoveredCrayonIdx(idx)}
+                onBlur={() => setHoveredCrayonIdx(prev => (prev === idx ? null : prev))}
                 style={
                   {
                     '--crayon-body': item.bodyColor,
@@ -366,7 +397,9 @@ export default function Layout() {
 
           {/* 蠟筆盒底緣標牌 */}
           <div className="crayon-box-footer" aria-hidden="true">
-            <span className="crayon-box-footer-tag">✨ 點選抽出蠟筆開畫！</span>
+            <span className="crayon-box-footer-tag">
+              {sidebar3DReady ? '✨ 點選抽出 3D 蠟筆開畫！' : '✨ 點選抽出蠟筆開畫！'}
+            </span>
           </div>
         </aside>
 

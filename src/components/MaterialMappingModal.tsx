@@ -54,8 +54,11 @@ export default function MaterialMappingModal({
   const [activeDropdown, setActiveDropdown] = useState<ActiveDropdownState | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmDuplicateSave, setConfirmDuplicateSave] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const activeInputRef = useRef<HTMLInputElement | null>(null);
+  const rowInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
     const handleMouseDown = (e: MouseEvent) => {
@@ -158,6 +161,22 @@ export default function MaterialMappingModal({
   };
 
   const handleSelectMaterial = (itemKey: string, mat: MaterialItem) => {
+    const targetCode = (mat.name || '').trim().toLowerCase();
+    const targetPart = (mat.partName || '').trim().toLowerCase();
+    const conflictingKeys: string[] = [];
+
+    for (let i = 1; i <= rowCount; i++) {
+      const k = String(i);
+      if (k === itemKey) continue;
+      const existing = rows[k];
+      if (!existing) continue;
+      const exCode = existing.materialCode.trim().toLowerCase();
+      const exPart = existing.partName.trim().toLowerCase();
+      if ((targetCode && exCode === targetCode) || (!targetCode && targetPart && !exCode && exPart === targetPart)) {
+        conflictingKeys.push(k);
+      }
+    }
+
     setRows(prev => ({
       ...prev,
       [itemKey]: {
@@ -167,6 +186,16 @@ export default function MaterialMappingModal({
         category: mat.category || ''
       }
     }));
+    setConfirmDuplicateSave(false);
+
+    if (conflictingKeys.length > 0) {
+      const matLabel = `${mat.name || ''}${mat.partName ? `（${mat.partName}）` : ''}`;
+      setNotice(
+        `重複物料警示：項目 #${itemKey} 選取的「${matLabel}」與項目 #${conflictingKeys.join('、#')} 重複！`
+      );
+    } else {
+      setNotice(null);
+    }
     setActiveDropdown(null);
   };
 
@@ -176,6 +205,8 @@ export default function MaterialMappingModal({
       delete next[itemKey];
       return next;
     });
+    setConfirmDuplicateSave(false);
+    setNotice(null);
   };
 
   const dropdownResults = useMemo(() => {
@@ -224,7 +255,86 @@ export default function MaterialMappingModal({
     }).length;
   }, [rowCount, rows]);
 
-  const handleSave = async () => {
+  const duplicateInfo = useMemo(() => {
+    const groups = new Map<string, { label: string; itemKeys: string[] }>();
+    const usedByCode: Record<string, string[]> = {};
+    const usedByPartName: Record<string, string[]> = {};
+
+    for (let i = 1; i <= rowCount; i++) {
+      const key = String(i);
+      const r = rows[key];
+      if (!r) continue;
+      const code = r.materialCode.trim();
+      const part = r.partName.trim();
+      if (!code && !part) continue;
+
+      if (code) {
+        const normCode = code.toLowerCase();
+        if (!usedByCode[normCode]) usedByCode[normCode] = [];
+        usedByCode[normCode].push(key);
+
+        const groupKey = `code:${normCode}`;
+        const existingGroup = groups.get(groupKey);
+        if (existingGroup) {
+          existingGroup.itemKeys.push(key);
+        } else {
+          groups.set(groupKey, {
+            label: part ? `${code}（${part}）` : code,
+            itemKeys: [key]
+          });
+        }
+      } else if (part) {
+        const normPart = part.toLowerCase();
+        if (!usedByPartName[normPart]) usedByPartName[normPart] = [];
+        usedByPartName[normPart].push(key);
+
+        const groupKey = `name:${normPart}`;
+        const existingGroup = groups.get(groupKey);
+        if (existingGroup) {
+          existingGroup.itemKeys.push(key);
+        } else {
+          groups.set(groupKey, {
+            label: part,
+            itemKeys: [key]
+          });
+        }
+      }
+    }
+
+    const duplicateGroups: Array<{ key: string; label: string; itemKeys: string[] }> = [];
+    const duplicateMap: Record<string, { label: string; otherItemKeys: string[] }> = {};
+
+    groups.forEach((val, key) => {
+      if (val.itemKeys.length >= 2) {
+        duplicateGroups.push({ key, label: val.label, itemKeys: val.itemKeys });
+        val.itemKeys.forEach(itemKey => {
+          duplicateMap[itemKey] = {
+            label: val.label,
+            otherItemKeys: val.itemKeys.filter(k => k !== itemKey)
+          };
+        });
+      }
+    });
+
+    return { duplicateGroups, duplicateMap, usedByCode, usedByPartName };
+  }, [rowCount, rows]);
+
+  useEffect(() => {
+    if (duplicateInfo.duplicateGroups.length === 0) {
+      setConfirmDuplicateSave(false);
+      setLiveAnnouncement('');
+      return;
+    }
+    const summary = duplicateInfo.duplicateGroups
+      .map(g => `${g.label} 重複於項目 ${g.itemKeys.map(k => `#${k}`).join('、')}`)
+      .join('；');
+    const timer = window.setTimeout(() => {
+      setLiveAnnouncement(`偵測到重複物料：${summary}`);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [duplicateInfo.duplicateGroups]);
+
+  const executeSave = async () => {
     if (!canEdit) return;
     setIsSaving(true);
     try {
@@ -251,6 +361,19 @@ export default function MaterialMappingModal({
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleSave = async () => {
+    if (!canEdit) return;
+    if (duplicateInfo.duplicateGroups.length > 0 && !confirmDuplicateSave) {
+      setConfirmDuplicateSave(true);
+      const firstDupKey = duplicateInfo.duplicateGroups[0]?.itemKeys[0];
+      if (firstDupKey && rowInputRefs.current[firstDupKey]) {
+        rowInputRefs.current[firstDupKey]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+    await executeSave();
   };
 
   return createPortal(
@@ -348,7 +471,42 @@ export default function MaterialMappingModal({
           ③ 儲存後將同步顯示於「<strong>盤點單管理</strong>」與「<strong>盤點單流程</strong>」的<strong>複盤項目</strong>中。
         </div>
 
-        {notice && (
+        {/* Single polite live region for duplicate material announcements */}
+        <div aria-live="polite" className="visually-hidden">
+          {liveAnnouncement}
+        </div>
+
+        {/* Duplicate Materials Persistent Warning Banner */}
+        {duplicateInfo.duplicateGroups.length > 0 && (
+          <div
+            style={{
+              backgroundColor: '#fef2f2',
+              border: '2.5px dashed #dc2626',
+              color: '#991b1b',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              fontWeight: 'bold',
+              fontSize: '0.94rem',
+              lineHeight: 1.55,
+              boxShadow: '3px 3px 0px rgba(220, 38, 38, 0.16)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '1rem' }}>
+              <span>🚨 本盤點單偵測到重複選取的物料（共 {duplicateInfo.duplicateGroups.length} 組）：</span>
+            </div>
+            <ul style={{ margin: '0 0 0 20px', padding: 0 }}>
+              {duplicateInfo.duplicateGroups.map(group => (
+                <li key={group.key}>
+                  <span style={{ color: '#b91c1c' }}>{group.label}</span>
+                  {' — '}
+                  重複出現於 <strong>{group.itemKeys.map(k => `項目 #${k}`).join('、')}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {notice && duplicateInfo.duplicateGroups.length === 0 && (
           <div
             style={{
               backgroundColor: '#ffebee',
@@ -381,6 +539,9 @@ export default function MaterialMappingModal({
             const seqLabel = String(itemNum).padStart(3, '0');
             const row = rows[itemKey] || { materialCode: '', partName: '' };
             const hasValue = !!(row.materialCode.trim() || row.partName.trim());
+            const dupEntry = duplicateInfo.duplicateMap[itemKey];
+            const isDuplicate = !!dupEntry;
+            const dupErrorId = `dup-material-error-${itemKey}`;
 
             return (
               <div
@@ -392,8 +553,9 @@ export default function MaterialMappingModal({
                   alignItems: 'center',
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  backgroundColor: hasValue ? '#f0fdf4' : '#ffffff',
-                  border: `2px solid ${hasValue ? 'var(--crayon-green)' : '#cbd5e1'}`
+                  backgroundColor: isDuplicate ? '#fef2f2' : hasValue ? '#f0fdf4' : '#ffffff',
+                  border: `2.5px solid ${isDuplicate ? '#dc2626' : hasValue ? 'var(--crayon-green)' : '#cbd5e1'}`,
+                  boxShadow: isDuplicate ? '3px 3px 0px rgba(220, 38, 38, 0.2)' : 'none'
                 }}
               >
                 {/* Item Number Badge */}
@@ -401,8 +563,8 @@ export default function MaterialMappingModal({
                   <span
                     style={{
                       display: 'inline-block',
-                      backgroundColor: hasValue ? 'var(--crayon-green)' : 'var(--crayon-dark)',
-                      color: hasValue ? 'var(--crayon-dark)' : 'white',
+                      backgroundColor: isDuplicate ? '#dc2626' : hasValue ? 'var(--crayon-green)' : 'var(--crayon-dark)',
+                      color: isDuplicate ? 'white' : hasValue ? 'var(--crayon-dark)' : 'white',
                       border: '2px solid var(--crayon-dark)',
                       borderRadius: '12px',
                       padding: '2px 10px',
@@ -411,22 +573,32 @@ export default function MaterialMappingModal({
                       whiteSpace: 'nowrap'
                     }}
                   >
-                    項目 #{itemNum}
+                    {isDuplicate ? `⚠️ 項目 #${itemNum}` : `項目 #${itemNum}`}
                   </span>
-                  <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 'bold', paddingLeft: '4px' }}>
+                  <span style={{ fontSize: '0.78rem', color: isDuplicate ? '#b91c1c' : '#64748b', fontWeight: 'bold', paddingLeft: '4px' }}>
                     序號 {seqLabel}
                   </span>
                 </div>
 
                 {/* Material Code Input (with keyword search) */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 'bold', color: '#0f766e', marginBottom: '3px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 'bold', color: isDuplicate ? '#b91c1c' : '#0f766e', marginBottom: '3px' }}>
                     🔍 物料品號（關鍵字搜尋）
                   </label>
                   <input
+                    ref={el => {
+                      rowInputRefs.current[itemKey] = el;
+                    }}
                     type="text"
                     className="doodle-input"
-                    style={{ padding: '6px 10px', fontSize: '0.96rem', backgroundColor: 'white' }}
+                    aria-invalid={isDuplicate ? 'true' : 'false'}
+                    aria-describedby={isDuplicate ? dupErrorId : undefined}
+                    style={{
+                      padding: '6px 10px',
+                      fontSize: '0.96rem',
+                      backgroundColor: isDuplicate ? '#fff5f5' : 'white',
+                      borderColor: isDuplicate ? '#dc2626' : undefined
+                    }}
                     placeholder="輸入品號關鍵字..."
                     value={row.materialCode}
                     disabled={!canEdit}
@@ -437,19 +609,39 @@ export default function MaterialMappingModal({
 
                 {/* Material PartName Input (with keyword search) */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 'bold', color: '#4338ca', marginBottom: '3px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 'bold', color: isDuplicate ? '#b91c1c' : '#4338ca', marginBottom: '3px' }}>
                     🔍 物料品名（自動帶出 / 關鍵字搜尋）
                   </label>
                   <input
                     type="text"
                     className="doodle-input"
-                    style={{ padding: '6px 10px', fontSize: '0.96rem', backgroundColor: 'white' }}
+                    aria-invalid={isDuplicate ? 'true' : 'false'}
+                    aria-describedby={isDuplicate ? dupErrorId : undefined}
+                    style={{
+                      padding: '6px 10px',
+                      fontSize: '0.96rem',
+                      backgroundColor: isDuplicate ? '#fff5f5' : 'white',
+                      borderColor: isDuplicate ? '#dc2626' : undefined
+                    }}
                     placeholder="輸入品名關鍵字搜尋..."
                     value={row.partName}
                     disabled={!canEdit}
                     onFocus={e => openDropdownForInput(itemKey, 'partName', e.currentTarget)}
                     onChange={e => handlePartNameChange(itemKey, e.target.value, e.currentTarget)}
                   />
+                  {isDuplicate && (
+                    <div
+                      id={dupErrorId}
+                      style={{
+                        marginTop: '4px',
+                        fontSize: '0.8rem',
+                        fontWeight: 'bold',
+                        color: '#b91c1c'
+                      }}
+                    >
+                      ⚠️ 重複物料：與項目 {dupEntry.otherItemKeys.map(k => `#${k}`).join('、')} 相同
+                    </div>
+                  )}
                 </div>
 
                 {/* Clear / HeadType Tag */}
@@ -493,6 +685,52 @@ export default function MaterialMappingModal({
             );
           })}
         </div>
+
+        {/* Duplicate Confirmation Strip before Save */}
+        {confirmDuplicateSave && duplicateInfo.duplicateGroups.length > 0 && (
+          <div
+            style={{
+              backgroundColor: '#fff7ed',
+              border: '2.5px solid #ea580c',
+              borderRadius: '10px',
+              padding: '10px 14px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px'
+            }}
+          >
+            <div style={{ color: '#9a3412', fontWeight: 'bold', fontSize: '0.95rem' }}>
+              ⚠️ 此盤點單仍有 {duplicateInfo.duplicateGroups.length} 組重複選取的物料，請確認是否仍要儲存？
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                className="doodle-button"
+                style={{ backgroundColor: '#ffffff', color: '#9a3412', borderColor: '#ea580c', padding: '5px 12px', fontSize: '0.9rem' }}
+                onClick={() => {
+                  setConfirmDuplicateSave(false);
+                  const firstDupKey = duplicateInfo.duplicateGroups[0]?.itemKeys[0];
+                  if (firstDupKey) {
+                    rowInputRefs.current[firstDupKey]?.focus();
+                  }
+                }}
+              >
+                返回修改
+              </button>
+              <button
+                type="button"
+                className="doodle-button danger"
+                style={{ padding: '5px 12px', fontSize: '0.9rem' }}
+                disabled={isSaving}
+                onClick={executeSave}
+              >
+                {isSaving ? '儲存中...' : '確認仍要儲存'}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Footer Actions */}
         <div
@@ -583,7 +821,19 @@ export default function MaterialMappingModal({
                 查無符合的物料資料（仍可直接手動輸入儲存）
               </div>
             ) : (
-              dropdownResults.map(mat => (
+              dropdownResults.map(mat => {
+                const normCode = (mat.name || '').trim().toLowerCase();
+                const normPart = (mat.partName || '').trim().toLowerCase();
+                const otherSelected = (
+                  normCode
+                    ? duplicateInfo.usedByCode[normCode] || []
+                    : normPart
+                    ? duplicateInfo.usedByPartName[normPart] || []
+                    : []
+                ).filter(k => k !== activeDropdown.itemKey);
+                const isAlreadySelected = otherSelected.length > 0;
+
+                return (
                 <div
                   key={mat.id || mat.name}
                   onMouseDown={e => {
@@ -597,13 +847,14 @@ export default function MaterialMappingModal({
                     borderRadius: '6px',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '3px'
+                    gap: '3px',
+                    backgroundColor: isAlreadySelected ? '#fff5f5' : 'transparent'
                   }}
                   onMouseEnter={e => {
-                    e.currentTarget.style.backgroundColor = '#fff9c4';
+                    e.currentTarget.style.backgroundColor = isAlreadySelected ? '#fee2e2' : '#fff9c4';
                   }}
                   onMouseLeave={e => {
-                    e.currentTarget.style.backgroundColor = 'transparent';
+                    e.currentTarget.style.backgroundColor = isAlreadySelected ? '#fff5f5' : 'transparent';
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -621,6 +872,22 @@ export default function MaterialMappingModal({
                     >
                       {mat.name}
                     </span>
+                    {isAlreadySelected && (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          backgroundColor: '#fee2e2',
+                          color: '#b91c1c',
+                          border: '1.5px solid #ef4444',
+                          borderRadius: '6px',
+                          padding: '1px 7px',
+                          fontSize: '0.76rem',
+                          fontWeight: 'bold'
+                        }}
+                      >
+                        ⚠️ 已選於項目 {otherSelected.map(k => `#${k}`).join('、')}
+                      </span>
+                    )}
                     {mat.category && (
                       <span
                         style={{
@@ -656,7 +923,8 @@ export default function MaterialMappingModal({
                     {mat.partName || '(無品名)'}
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>,
           document.body
