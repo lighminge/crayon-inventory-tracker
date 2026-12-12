@@ -990,34 +990,155 @@ h1, h2, h3, h4, h5, h6 {
     10px 10px 0px 2.5px rgba(44, 42, 41, 0.36);
 }
 
-/* Three.js 3D 素描畫紙底圖與立體厚紙疊層 */
-.three-sketchbook-paper-host {
+/* Three.js 切換功能時的 3D 翻頁覆蓋層（僅於換頁 0.62s 掛載） */
+.three-page-turn-overlay {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
-  z-index: 0;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px auto 700px;
+  z-index: 40;
 }
 
+.sketchbook-3d-page-stack-right,
+.sketchbook-3d-page-stack-bottom,
+.sketchbook-3d-corner-curl {
+  display: none;
+}
+
+/* 3D 靜態立體畫紙簿（無背景動畫，僅呈現厚實紙疊、牛皮硬背板與立體線圈裝訂感） */
 .main-content.sketchbook-paper.has-3d-paper {
   background-color: #fffdf6;
+  background-image:
+    /* 左側活頁書脊立體凹槽陰影 */
+    linear-gradient(
+      90deg,
+      rgba(44, 42, 41, 0.16) 0px,
+      rgba(44, 42, 41, 0.06) 18px,
+      transparent 44px
+    ),
+    /* 畫紙邊緣柔和紙面立體明暗 */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      transparent 12%,
+      transparent 88%,
+      rgba(173, 136, 86, 0.08) 100%
+    ),
+    /* 經典紅邊線 */
+    linear-gradient(
+      90deg,
+      rgba(232, 74, 95, 0.18) 0px,
+      rgba(232, 74, 95, 0.18) 2px,
+      transparent 2px
+    ),
+    /* 細緻手繪點陣格線 */
+    radial-gradient(rgba(47, 128, 237, 0.11) 1.2px, transparent 1.2px),
+    /* 水彩棉紙紋理 */
+    url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='canvasPaper3d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23canvasPaper3d)' opacity='0.06'/%3E%3C/svg%3E");
+  background-position: 0 0, 0 0, 32px 0, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px, 160px 160px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
   border: 3px solid #2c2a29;
-  /* 厚實 3D 素描本多層紙疊 + 底部牛皮硬紙背板與立體陰影 */
+  border-radius: 6px 14px 12px 8px;
+  /* 厚實 3D 畫紙簿底層硬紙背板與立體落影 */
   box-shadow:
-    inset 22px 0 26px -14px rgba(44, 42, 41, 0.24),
+    inset 18px 0 22px -12px rgba(44, 42, 41, 0.22),
     inset -3px -3px 10px rgba(173, 136, 86, 0.14),
-    4px 4px 0px #fffaf0,
-    4px 4px 0px 2px #3a3633,
-    8px 8px 0px #f7eedb,
-    8px 8px 0px 2px #4a4541,
     12px 12px 0px #efe2c8,
-    12px 12px 0px 2px #59524c,
-    17px 17px 0px #c9a679,
-    17px 17px 0px 3px #2c2a29,
-    24px 28px 30px rgba(44, 42, 41, 0.24);
+    12px 12px 0px 2.5px #4a4541,
+    18px 18px 0px #c9a679,
+    18px 18px 0px 3px #2c2a29,
+    26px 30px 32px rgba(44, 42, 41, 0.24);
+  margin-right: 16px;
+  margin-bottom: 18px;
+}
+
+/* 右側厚疊畫紙頁緣（靜態 3D 多頁紙層線條） */
+.main-content.sketchbook-paper.has-3d-paper .sketchbook-3d-page-stack-right {
+  display: block;
+  position: absolute;
+  top: 6px;
+  bottom: -10px;
+  right: -13px;
+  width: 11px;
+  background-color: #f8efdc;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #fffdf6 0px,
+    #fffdf6 1.5px,
+    #c7b89e 1.5px,
+    #c7b89e 3px
+  );
+  border: 2.2px solid #2c2a29;
+  border-left: none;
+  border-radius: 0 6px 8px 0;
+  transform: skewY(42deg);
+  transform-origin: left top;
+  box-shadow: inset -2px 0 4px rgba(44, 42, 41, 0.18);
+  pointer-events: none;
+}
+
+/* 底部厚疊畫紙頁緣（靜態 3D 多頁紙層線條） */
+.main-content.sketchbook-paper.has-3d-paper .sketchbook-3d-page-stack-bottom {
+  display: block;
+  position: absolute;
+  left: 8px;
+  right: -10px;
+  bottom: -13px;
+  height: 11px;
+  background-color: #f3e6cc;
+  background-image: repeating-linear-gradient(
+    180deg,
+    #fffdf6 0px,
+    #fffdf6 1.5px,
+    #c4b396 1.5px,
+    #c4b396 3px
+  );
+  border: 2.2px solid #2c2a29;
+  border-top: none;
+  border-radius: 0 0 8px 6px;
+  transform: skewX(42deg);
+  transform-origin: top left;
+  box-shadow: inset 0 -2px 4px rgba(44, 42, 41, 0.18);
+  pointer-events: none;
+}
+
+/* 右下角靜態立體微翹紙角（無持續動畫，強化實體畫紙簿質感） */
+.main-content.sketchbook-paper.has-3d-paper .sketchbook-3d-corner-curl {
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  border-bottom-right-radius: 10px;
+  background: linear-gradient(
+    315deg,
+    #e5d5b7 0%,
+    #e5d5b7 45%,
+    #cbb794 46%,
+    #fffdf7 50%,
+    #f6ebd4 68%,
+    rgba(255, 253, 246, 0) 76%
+  );
+  box-shadow: -3px -3px 6px rgba(44, 42, 41, 0.12);
+}
+
+/* 3D 畫紙簿左側金屬雙環線圈加強立體高光與打孔深度 */
+.main-content.sketchbook-paper.has-3d-paper .paper-spiral-wire {
+  width: 26px;
+  height: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #c9c3bc 35%, #5e5852 78%, #8f8880 100%);
+  box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.34);
+}
+
+.main-content.sketchbook-paper.has-3d-paper .paper-spiral-hole {
+  width: 13px;
+  height: 13px;
+  background-color: #d8ccb8;
+  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.42);
 }
 
 /* 3D 模式下讓畫紙內層卡片保有微透紙感與立體浮凸陰影 */
@@ -1360,6 +1481,17 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+@keyframes sketchbook3DPageReveal {
+  0% {
+    opacity: 0.15;
+    transform: perspective(1600px) rotateY(-12deg) translateX(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) rotateY(0deg) translateX(0);
+  }
+}
+
 @keyframes sketchbookFadeIn {
   from {
     opacity: 0;
@@ -1376,6 +1508,11 @@ h1, h2, h3, h4, h5, h6 {
 @media (prefers-reduced-motion: no-preference) {
   .sketchbook-page-transition {
     animation: sketchbookPageTurnIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .main-content.sketchbook-paper.has-3d-paper .sketchbook-page-transition {
+    transform-origin: left center;
+    animation: sketchbook3DPageReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 

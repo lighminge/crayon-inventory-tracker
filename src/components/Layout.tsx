@@ -5,7 +5,7 @@ import { getTaiwanDateInfo } from '../utils/taiwanFestivals';
 import type { TaiwanDateInfo } from '../utils/taiwanFestivals';
 import FloatingCalculator from './FloatingCalculator';
 import ThreeCrayonSidebar from './ThreeCrayonSidebar';
-import ThreeSketchbookPaper from './ThreeSketchbookPaper';
+import ThreeSketchbookPageTurn from './ThreeSketchbookPageTurn';
 import { useAuth } from '../contexts/AuthContext';
 import type { ModulePermissions } from '../types';
 
@@ -413,8 +413,17 @@ export default function Layout() {
           className={`main-content sketchbook-paper${threeEnabled ? ' has-3d-paper' : ''}`}
           style={{ '--active-crayon-color': activeCrayon.bodyColor } as CSSProperties}
         >
-          {/* Three.js 3D 素描畫紙立體底圖（開啟 3D 動畫時顯示） */}
-          <ThreeSketchbookPaper enabled={threeEnabled} accentColor={activeCrayon.bodyColor} />
+          {/* 3D 立體畫紙簿厚紙疊緣與靜態微翹紙角（無持續動畫） */}
+          <span className="sketchbook-3d-page-stack-right" aria-hidden="true" />
+          <span className="sketchbook-3d-page-stack-bottom" aria-hidden="true" />
+          <span className="sketchbook-3d-corner-curl" aria-hidden="true" />
+
+          {/* 切換功能時觸發的 Three.js 3D 翻頁動畫層（靜止時自動卸載、零背景動畫） */}
+          <ThreeSketchbookPageTurn
+            routeKey={location.pathname}
+            enabled={threeEnabled}
+            accentColor={activeCrayon.bodyColor}
+          />
 
           {/* 畫紙左側活頁線圈與打孔 */}
           <div className="paper-spiral-binding" aria-hidden="true">
