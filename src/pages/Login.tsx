@@ -4,7 +4,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { getSystemUsers, addSystemUser, updateSystemUser } from '../services/api';
 import { hashPassword, verifyPassword } from '../utils/security';
 import ThreeCrayonBackdrop from '../components/ThreeCrayonBackdrop';
-import { triggerCrayonCelebration } from '../components/ThreeCelebrationBurst';
 import type { SystemUser } from '../types';
 
 const LOCKOUT_STORAGE_KEY = 'crayon_login_lockout_v1';
@@ -164,7 +163,6 @@ export default function Login() {
 
         const { password: _removed, ...safeUser } = candidate;
         await login(safeUser as SystemUser);
-        triggerCrayonCelebration('normal');
         navigate('/');
       } else {
         const nextFailed = failedAttempts + 1;

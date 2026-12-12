@@ -4,8 +4,8 @@ import type { CSSProperties } from 'react';
 import { getTaiwanDateInfo } from '../utils/taiwanFestivals';
 import type { TaiwanDateInfo } from '../utils/taiwanFestivals';
 import FloatingCalculator from './FloatingCalculator';
-import ThreeCrayonBackdrop from './ThreeCrayonBackdrop';
 import ThreeCrayonSidebar from './ThreeCrayonSidebar';
+import ThreeSketchbookPaper from './ThreeSketchbookPaper';
 import { useAuth } from '../contexts/AuthContext';
 import type { ModulePermissions } from '../types';
 
@@ -100,13 +100,7 @@ export default function Layout() {
     NAV_CRAYONS[0];
 
   return (
-    <>
-      <ThreeCrayonBackdrop
-        mode="ambient"
-        enabled={threeEnabled}
-        accentColor={activeCrayon.bodyColor}
-      />
-      <div className="app-container">
+    <div className="app-container">
       <header className="crayon-header">
         {/* Decorative Washi Tape Strips */}
         <span
@@ -208,7 +202,7 @@ export default function Layout() {
                 type="button"
                 className={`crayon-3d-toggle ${threeEnabled ? 'is-on' : 'is-off'}`}
                 onClick={toggleThreeBackground}
-                title={threeEnabled ? '暫停 3D 蠟筆背景動畫' : '開啟 3D 蠟筆背景動畫'}
+                title={threeEnabled ? '關閉 3D 蠟筆盒與畫紙效果' : '開啟 3D 蠟筆盒與畫紙效果'}
               >
                 {threeEnabled ? '✨ 3D動畫：開' : '⏸️ 3D動畫：關'}
               </button>
@@ -301,8 +295,17 @@ export default function Layout() {
           className={`sidebar crayon-box${sidebar3DReady ? ' has-3d-sidebar' : ''}`}
           aria-label="功能蠟筆盒"
         >
-          {/* 蠟筆盒頂部經典盒蓋標籤 */}
+          {/* 3D 紙盒左側厚度書背與底部立體紙盒底座 */}
+          <span className="crayon-box-3d-spine" aria-hidden="true" />
+          <span className="crayon-box-3d-base" aria-hidden="true" />
+
+          {/* 蠟筆盒頂部經典盒蓋（3D 模式下呈現掀蓋折線與指孔缺口） */}
           <div className="crayon-box-lid">
+            <span className="crayon-box-lid-flap" aria-hidden="true" />
+            <span className="crayon-box-thumb-notch" aria-hidden="true" />
+            <div className="crayon-box-brand-stamp" aria-hidden="true">
+              WAX CRAYONS · 盒裝
+            </div>
             <div className="crayon-box-badge">
               <span>🖍️ {visibleCrayons.length}色 蠟筆盒</span>
             </div>
@@ -315,6 +318,8 @@ export default function Layout() {
             className="crayon-box-tray"
             onMouseLeave={() => setHoveredCrayonIdx(null)}
           >
+            {/* 3D 蠟筆盒左側紙盒擋片（讓蠟筆尾端像真正插在蠟筆盒內） */}
+            <span className="crayon-box-front-collar" aria-hidden="true" />
             <ThreeCrayonSidebar
               items={visibleCrayons}
               activeIndex={activeCrayonIndex}
@@ -405,9 +410,12 @@ export default function Layout() {
 
         {/* 右方素描畫紙主內容區 */}
         <main
-          className="main-content sketchbook-paper"
+          className={`main-content sketchbook-paper${threeEnabled ? ' has-3d-paper' : ''}`}
           style={{ '--active-crayon-color': activeCrayon.bodyColor } as CSSProperties}
         >
+          {/* Three.js 3D 素描畫紙立體底圖（開啟 3D 動畫時顯示） */}
+          <ThreeSketchbookPaper enabled={threeEnabled} accentColor={activeCrayon.bodyColor} />
+
           {/* 畫紙左側活頁線圈與打孔 */}
           <div className="paper-spiral-binding" aria-hidden="true">
             {Array.from({ length: 14 }).map((_, idx) => (
@@ -487,7 +495,6 @@ export default function Layout() {
           </svg>
         </button>
       )}
-      </div>
-    </>
+    </div>
   );
 }
